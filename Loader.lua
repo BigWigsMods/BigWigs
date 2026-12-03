@@ -361,14 +361,22 @@ do
 				lw_cs,
 			},
 			currentSeason = {
-				[2813] = lw_cs, -- Murder Row
-				[2825] = lw_cs, -- Den of Nalorakk
-				[2859] = lw_cs, -- The Blinding Vale
-				[2923] = lw_cs, -- Voidscar Arena
-				[2993] = lw_cs, -- Altar of Fangs
-				[2521] = lw_cs, -- Ruby Life Pools
-				[1877] = lw_cs, -- Temple of Sethraliss
-				[1762] = lw_cs, -- Kings' Rest
+				[2813] = not public.isNext and lw_cs or nil, -- Murder Row
+				[2825] = not public.isNext and lw_cs or nil, -- Den of Nalorakk
+				[2859] = not public.isNext and lw_cs or nil, -- The Blinding Vale
+				[2923] = not public.isNext and lw_cs or nil, -- Voidscar Arena
+				[2993] = not public.isNext and lw_cs or nil, -- Altar of Fangs
+				[2521] = not public.isNext and lw_cs or nil, -- Ruby Life Pools
+				[1877] = not public.isNext and lw_cs or nil, -- Temple of Sethraliss
+				[1762] = not public.isNext and lw_cs or nil, -- Kings' Rest
+				[1195] = public.isNext and lw_cs or nil, -- Iron Docks
+				[2811] = public.isNext and lw_cs or nil, -- Magisters' Terrace
+				[2874] = public.isNext and lw_cs or nil, -- Maisara Caverns
+				[2284] = public.isNext and lw_cs or nil, -- Sanguine Depths
+				[725] = public.isNext and lw_cs or nil, -- The Stonecore
+				[1841] = public.isNext and lw_cs or nil, -- The Underrot
+				[3062] = public.isNext and lw_cs or nil, -- Thraegar's Stand
+				[2451] = public.isNext and lw_cs or nil, -- Uldaman: Legacy of Tyr
 			},
 			zones = {
 				[2939] = "BigWigs_TheDreamrift",
