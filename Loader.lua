@@ -183,7 +183,7 @@ public.isTestBuild = IsPublicTestClient() -- PTR/beta
 do
 	local _, _, _, build = GetBuildInfo()
 	public.isBeta = public.isTestBuild and build >= 130000
-	public.isNext = build >= 120105
+	public.isNext = build >= 120200
 end
 
 -- Version
@@ -340,7 +340,7 @@ do
 				[1592] = "BigWigs_Sporefall",
 				[2987] = "BigWigs_MidnightLairs",
 				[3004] = "BigWigs_TheVenomousAbyss",
-				[3095] = public.isNext and "BigWigs_TheUnbindingOfKithix" or nil,
+				[3095] = "BigWigs_TheUnbindingOfKithix",
 			}
 		}
 	else -- Retail
@@ -377,7 +377,7 @@ do
 				[1592] = "BigWigs_Sporefall",
 				[2987] = "BigWigs_MidnightLairs",
 				[3004] = "BigWigs_TheVenomousAbyss",
-				[3095] = public.isNext and "BigWigs_TheUnbindingOfKithix" or nil,
+				[3095] = "BigWigs_TheUnbindingOfKithix",
 			}
 		}
 	end
@@ -477,7 +477,7 @@ do
 		[1592] = mn, -- Sporefall
 		[2987] = mn, -- The Tidebound Grotto
 		[3004] = mn, -- The Venomous Abyss
-		[3095] = public.isNext and mn or nil, -- The Unbinding of Kith'ix
+		[3095] = mn, -- The Unbinding of Kith'ix
 
 
 		--[[ LittleWigs: Classic ]]--
@@ -663,6 +663,7 @@ do
 		[2915] = lw_mn, -- Nexus-Point Xenas
 		[2923] = lw_mn, -- Voidscar Arena
 		[2993] = lw_mn, -- Altar of Fangs
+		[3062] = public.isNext and lw_mn or nil, -- Thraegar's Stand
 		--[[ LittleWigs: Midnight Delves ]]--
 		[2933] = lw_delves, -- Collegiate Calamity
 		[2952] = lw_delves, -- The Shadow Enclave
@@ -676,9 +677,11 @@ do
 		[2979] = lw_delves, -- Shadowguard Point
 		[3003] = lw_delves, -- The Darkway
 		[3038] = lw_delves, -- Gnarldor Isle
-		[3043] = public.isNext and lw_delves or nil, -- The Labyrinth of Kindo'jan
+		[3043] = lw_delves, -- The Labyrinth of Kindo'jan
 		[3077] = lw_delves, -- The Ring of Glory
 		[3079] = lw_delves, -- Venomfall Deeps
+		[3097] = public.isNext and lw_delves or nil, -- Coreway Descent
+		[3153] = public.isNext and lw_delves or nil, -- The Letting Chamber
 	}
 	public.remappedZones = {
 		[2827] = 2213, -- Horrific Vision of Stormwind (Revisited) -> Horrific Vision of Stormwind
