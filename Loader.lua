@@ -341,6 +341,7 @@ do
 				[2987] = "BigWigs_MidnightLairs",
 				[3004] = "BigWigs_TheVenomousAbyss",
 				[3095] = "BigWigs_TheUnbindingOfKithix",
+				[3051] = public.isNext and "BigWigs_TheWorldcore" or nil,
 			}
 		}
 	else -- Retail
@@ -386,6 +387,7 @@ do
 				[2987] = "BigWigs_MidnightLairs",
 				[3004] = "BigWigs_TheVenomousAbyss",
 				[3095] = "BigWigs_TheUnbindingOfKithix",
+				[3051] = public.isNext and "BigWigs_TheWorldcore" or nil,
 			}
 		}
 	end
@@ -486,6 +488,7 @@ do
 		[2987] = mn, -- The Tidebound Grotto
 		[3004] = mn, -- The Venomous Abyss
 		[3095] = mn, -- The Unbinding of Kith'ix
+		[3051] = public.isNext and mn or nil, -- The Worldcore
 
 
 		--[[ LittleWigs: Classic ]]--
@@ -1471,6 +1474,8 @@ do
 		BigWigs_MarchOnQuelDanas = true,
 		BigWigs_Sporefall = true,
 		BigWigs_TheVenomousAbyss = true,
+		BigWigs_TheUnbindingOfKithix = true,
+		BigWigs_TheWorldcore = true,
 	}
 	-- Try to teach people not to force load our modules.
 	for i = 1, GetNumAddOns() do

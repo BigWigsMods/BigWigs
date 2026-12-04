@@ -31,6 +31,7 @@ move-folders:
     BigWigs/TheVenomousAbyss: BigWigs_TheVenomousAbyss
     BigWigs/MidnightLairs: BigWigs_MidnightLairs
     BigWigs/TheUnbindingOfKithix: BigWigs_TheUnbindingOfKithix
+    BigWigs/TheWorldcore: BigWigs_TheWorldcore
 
 ignore:
   - gen_option_values.lua

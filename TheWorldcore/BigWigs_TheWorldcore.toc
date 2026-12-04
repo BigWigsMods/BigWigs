@@ -1,0 +1,43 @@
+## Interface: 120200
+## AllowLoadGameType: standard
+
+## Title: BigWigs [|cffeda55fThe Worldcore|r]
+## Title-deDE: BigWigs [|cffeda55fDer Weltenkern|r]
+## Title-esES: BigWigs [|cffeda55fEl Núcleo del Mundo|r]
+## Title-esMX: BigWigs [|cffeda55fEl Núcleo del Mundo|r]
+## Title-frFR: BigWigs [|cffeda55fLe Noyau-monde|r]
+## Title-itIT: BigWigs [|cffeda55fNucleo del Mondo|r]
+## Title-koKR: BigWigs [|cffeda55f세계핵|r]
+## Title-ptBR: BigWigs [|cffeda55fO Núcleo|r]
+## Title-ruRU: BigWigs [|cffeda55fЯдро мира|r]
+## Title-zhCN: BigWigs [|cffeda55f世界之核|r]
+## Title-zhTW: BigWigs [|cffeda55f世界之核|r]
+## Notes: BigWigs The Worldcore Modules
+## Notes-deDE: BigWigs The Worldcore Modules
+## Notes-esES: BigWigs The Worldcore Modules
+## Notes-esMX: BigWigs The Worldcore Modules
+## Notes-frFR: BigWigs The Worldcore Modules
+## Notes-itIT: BigWigs The Worldcore Modules
+## Notes-koKR: BigWigs The Worldcore Modules
+## Notes-ptBR: BigWigs The Worldcore Modules
+## Notes-ruRU: BigWigs The Worldcore Modules
+## Notes-zhCN: BigWigs The Worldcore Modules
+## Notes-zhTW: BigWigs The Worldcore Modules
+## IconTexture: Interface\AddOns\BigWigs\Media\Icons\minimap_raid.tga
+## Version: @project-version@
+
+## LoadOnDemand: 1
+## Dependencies: BigWigs
+
+## X-Category: Raid
+## X-BigWigs-LoadOn-InstanceId: 3051
+
+Azhemoth.lua
+Kethrezar.lua
+Eccutus.lua
+Vixilath.lua
+GemellusPrime.lua
+Oracle.lua
+EchoOfArchaedas.lua
+Xalatath.lua
+!Options.lua
