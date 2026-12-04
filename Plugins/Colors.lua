@@ -176,7 +176,7 @@ local colorOptions = {
 					order = 1,
 				},
 				barEmphasized = {
-					name = L.emphasized,
+					name = L.expiring,
 					type = "color",
 					hasAlpha = true,
 					order = 2,

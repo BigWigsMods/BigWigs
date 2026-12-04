@@ -26,7 +26,7 @@ local BORDER = LibSharedMedia.MediaType and LibSharedMedia.MediaType.BORDER or "
 local BACKGROUND = LibSharedMedia.MediaType and LibSharedMedia.MediaType.BACKGROUND or "background"
 local next = next
 local db = nil
-local normalAnchor, emphasizeAnchor = nil, nil
+local normalAnchor, expiringAnchor = nil, nil
 local rearrangeBars, getBar, UpdateAllIndicatorPoints
 local inConfigureMode = false
 local backdropTbl = {}
@@ -150,7 +150,7 @@ do
 			end
 			if width ~= db.expWidth then
 				db.expWidth = width
-				emphasizeAnchor:SetWidth(width)
+				expiringAnchor:SetWidth(width)
 			end
 		end
 	end
@@ -519,7 +519,7 @@ do
 			elseif db.expCopyCustomAnchorWidth then
 				local frame = _G[db.expPosition[5]]
 				if not hookedFrameExp[frame] then
-					local success = pcall(emphasizeAnchor.HookScript, frame, "OnSizeChanged", HookScriptExp)
+					local success = pcall(expiringAnchor.HookScript, frame, "OnSizeChanged", HookScriptExp)
 					if success then
 						hookedFrameExp[frame] = true
 					else
@@ -553,21 +553,21 @@ do
 		normalAnchor:SetScript("OnSizeChanged", nil)
 		normalAnchor:SetSize(db.normalWidth, db.normalHeight)
 
-		local expFunc = emphasizeAnchor:GetScript("OnSizeChanged")
-		emphasizeAnchor:SetScript("OnSizeChanged", nil)
-		emphasizeAnchor:SetSize(db.expWidth, db.expHeight)
+		local expFunc = expiringAnchor:GetScript("OnSizeChanged")
+		expiringAnchor:SetScript("OnSizeChanged", nil)
+		expiringAnchor:SetSize(db.expWidth, db.expHeight)
 
 		normalAnchor:RefixPosition()
-		emphasizeAnchor:RefixPosition()
+		expiringAnchor:RefixPosition()
 
 		normalAnchor:SetScript("OnSizeChanged", normalFunc)
-		emphasizeAnchor:SetScript("OnSizeChanged", expFunc)
+		expiringAnchor:SetScript("OnSizeChanged", expFunc)
 
 		if inConfigureMode then
 			if db.emphasize and db.emphasizeMove then
-				emphasizeAnchor:Show()
+				expiringAnchor:Show()
 			else
-				emphasizeAnchor:Hide()
+				expiringAnchor:Hide()
 			end
 		end
 
@@ -590,16 +590,16 @@ do
 		}
 
 		if not db.emphasizeMove or not db.emphasize then
-			for bar in next, emphasizeAnchor.bars do
+			for bar in next, expiringAnchor.bars do
 				normalAnchor.bars[bar] = true
-				emphasizeAnchor.bars[bar] = nil
+				expiringAnchor.bars[bar] = nil
 				bar:Set("bigwigs:anchor", "normalPosition")
 			end
 		else
 			for bar in next, normalAnchor.bars do
 				if bar:Get("bigwigs:emphasized") then
 					normalAnchor.bars[bar] = nil
-					emphasizeAnchor.bars[bar] = true
+					expiringAnchor.bars[bar] = true
 					bar:Set("bigwigs:anchor", "expPosition")
 				end
 			end
@@ -763,7 +763,7 @@ do
 			bar.candyBarIconFrame:SetTexCoord(GetIconTexCoord(iconWidth, height))
 		end
 
-		for bar in next, emphasizeAnchor.bars do
+		for bar in next, expiringAnchor.bars do
 			previousBarStyler.BarStopped(bar)
 
 			local module = bar:Get("bigwigs:module")
@@ -908,7 +908,7 @@ do
 		UpdateAllIndicatorPoints()
 
 		rearrangeBars(normalAnchor)
-		rearrangeBars(emphasizeAnchor)
+		rearrangeBars(expiringAnchor)
 	end
 end
 
@@ -934,7 +934,7 @@ do
 		end
 		return db.expPosition[5] == plugin.defaultDB.expPosition[5]
 	end
-	local function IsEmphasizeDisabled() return not db.emphasize end
+	local function IsExpiringDisabled() return not db.emphasize end
 	local function IsBarDecorationDisabled() return not currentBarStyler.barDecorationEnabled end
 	local function IsBarDecorationDisabledOrBorderSetToNone() return not currentBarStyler.barDecorationEnabled or db.borderName == "None" end
 	local function IsBarDecorationDisabledOrBackgroundSetToNone() return not currentBarStyler.barDecorationEnabled or db.backgroundName == "None" end
@@ -1899,7 +1899,7 @@ do
 			},
 			normal = {
 				type = "group",
-				name = L.bars,
+				name = L.normalBars,
 				order = 4,
 				args = {
 					growup = {
@@ -2130,11 +2130,18 @@ do
 					},
 				},
 			},
-			emphasize = {
+			expiring = {
 				type = "group",
-				name = L.emphasizedBars,
+				name = L.expiringBars,
 				order = 5,
 				args = {
+					heading = {
+						type = "description",
+						name = L.expiringBarsDesc.. "\n\n",
+						order = 0.5,
+						width = "full",
+						fontSize = "medium",
+					},
 					emphasize = {
 						type = "toggle",
 						name = L.enable,
@@ -2147,7 +2154,7 @@ do
 						desc = L.moveDesc,
 						order = 2,
 						width = 1.5,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					emphasizeRestart = {
 						type = "toggle",
@@ -2155,7 +2162,7 @@ do
 						desc = L.restartDesc,
 						order = 3,
 						width = 1.5,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					emphasizeGrowup = {
 						type = "toggle",
@@ -2163,17 +2170,17 @@ do
 						desc = L.growingUpwardsDesc,
 						order = 4,
 						width = 1.5,
-						disabled = function() return not db.emphasizeMove or not db.emphasize end, -- Disable when using 1 anchor or when emphasize is disabled
+						disabled = function() return not db.emphasizeMove or not db.emphasize end, -- Disable when using 1 anchor or when expiring bars are disabled
 					},
 					emphasizeTime = {
 						type = "range",
-						name = L.emphasizeAt,
+						name = L.moveAt,
 						width = 1,
 						order = 5,
 						min = 6,
 						max = 60, softMax = 30, -- Don't encourage bars longer than 30s in the GUI
 						step = 1,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					fontSizeEmph = {
 						type = "range",
@@ -2182,7 +2189,7 @@ do
 						width = 1,
 						order = 6,
 						softMax = 100, max = 200, min = 10, step = 1,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					visibleBarLimitEmph = {
 						type = "range",
@@ -2193,7 +2200,7 @@ do
 						max = 100,
 						min = 1,
 						step = 1,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					sizeSpacer = {
 						type = "description",
@@ -2215,7 +2222,7 @@ do
 						step = 1,
 						order = 10,
 						width = 1,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					expHeight = {
 						type = "range",
@@ -2226,7 +2233,7 @@ do
 						step = 1,
 						order = 11,
 						width = 1,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					expBarHeightOffset = {
 						type = "range",
@@ -2264,13 +2271,13 @@ do
 						set = function(_, value)
 							if db.emphasizeMove then
 								db.expPosition[3] = value
-								emphasizeAnchor:RefixPosition()
+								expiringAnchor:RefixPosition()
 							else
 								db.normalPosition[3] = value
 								normalAnchor:RefixPosition()
 							end
 						end,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					posy = {
 						type = "range",
@@ -2287,13 +2294,13 @@ do
 						set = function(_, value)
 							if db.emphasizeMove then
 								db.expPosition[4] = value
-								emphasizeAnchor:RefixPosition()
+								expiringAnchor:RefixPosition()
 							else
 								db.normalPosition[4] = value
 								normalAnchor:RefixPosition()
 							end
 						end,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					expCustomAnchorPoint = {
 						type = "input",
@@ -2346,7 +2353,7 @@ do
 						name = L.customAnchorPoint,
 						order = 17,
 						width = 1,
-						disabled = IsEmphasizeDisabled,
+						disabled = IsExpiringDisabled,
 					},
 					expCustomAnchorPointSource = {
 						type = "select",
@@ -2481,20 +2488,20 @@ do
 		table.sort(sortedTable, barSorter)
 		local lastBar = nil
 		local up
-		if anchor == emphasizeAnchor then
+		if anchor == expiringAnchor then
 			up = db.emphasizeGrowup
 		else
 			up = db.growup
 		end
 		local spacing = db.spacing
-		local numEmp, numNormal = 0, 0
+		local numExpiring, numNormal = 0, 0
 		for i = 1, #sortedTable do
 			local bar = sortedTable[i]
 			sortedTable[i] = nil
 			local hideBar
 			if bar:Get("bigwigs:emphasized") then
-				numEmp = numEmp + 1
-				if numEmp > db.visibleBarLimitEmph then
+				numExpiring = numExpiring + 1
+				if numExpiring > db.visibleBarLimitEmph then
 					hideBar = true
 				end
 			else
@@ -2552,7 +2559,7 @@ local function barStopped(_, bar)
 	end
 	local anchorText = bar:Get("bigwigs:anchor")
 	if anchorText then
-		local anchor = anchorText == "expPosition" and emphasizeAnchor or normalAnchor
+		local anchor = anchorText == "expPosition" and expiringAnchor or normalAnchor
 		if anchor and anchor.bars and anchor.bars[bar] then
 			currentBarStyler.BarStopped(bar)
 			anchor.bars[bar] = nil
@@ -2567,7 +2574,7 @@ end
 
 do
 	local function OnSizeChanged(self, width, height)
-		if not self:IsShown() and ((self == normalAnchor and not activeFrameNormal) or (self == emphasizeAnchor and not activeFrameExp)) then return end
+		if not self:IsShown() and ((self == normalAnchor and not activeFrameNormal) or (self == expiringAnchor and not activeFrameExp)) then return end
 		width = math.floor(width+0.5)
 		height = math.floor(height+0.5)
 		if self == normalAnchor then
@@ -2663,6 +2670,9 @@ do
 	local function OnDragStart(self)
 		if db[positionDBToUse[self]][5] == plugin.defaultDB[positionDBToUse[self]][5] then
 			self:StartMoving()
+			if bwTooltip:IsOwned(self) then
+				bwTooltip:Hide()
+			end
 		end
 	end
 	local function OnDragStop(self)
@@ -2750,8 +2760,19 @@ do
 		return display
 	end
 
-	normalAnchor = createAnchor("normalPosition", L.bars, 10, plugin.defaultDB.normalWidth, plugin.defaultDB.normalHeight)
-	emphasizeAnchor = createAnchor("expPosition", L.emphasizedBars, 15, plugin.defaultDB.expWidth, plugin.defaultDB.expHeight)
+	normalAnchor = createAnchor("normalPosition", L.normalBars, 10, plugin.defaultDB.normalWidth, plugin.defaultDB.normalHeight)
+	expiringAnchor = createAnchor("expPosition", L.expiringBars, 15, plugin.defaultDB.expWidth, plugin.defaultDB.expHeight)
+	expiringAnchor:SetScript("OnEnter", function(self)
+		bwTooltip:SetOwner(self, "ANCHOR_TOP")
+		bwTooltip:AddLine(L.expiringBars)
+		bwTooltip:AddLine(L.expiringBarsDesc, 1, 1, 1, true)
+		bwTooltip:Show()
+	end)
+	expiringAnchor:SetScript("OnLeave", function(self)
+		if bwTooltip:IsOwned(self) then
+			bwTooltip:Hide()
+		end
+	end)
 end
 
 local function showAnchors(_, mode)
@@ -2759,7 +2780,7 @@ local function showAnchors(_, mode)
 		inConfigureMode = true
 		normalAnchor:Show()
 		if db.emphasize and db.emphasizeMove then
-			emphasizeAnchor:Show()
+			expiringAnchor:Show()
 		end
 	end
 end
@@ -2768,7 +2789,7 @@ local function hideAnchors(_, mode)
 	if not mode or mode == "Bars" then
 		inConfigureMode = false
 		normalAnchor:Hide()
-		emphasizeAnchor:Hide()
+		expiringAnchor:Hide()
 	end
 end
 
@@ -2802,7 +2823,7 @@ do
 			bar:SetTextColor(colors:GetColor("barText", module, key))
 			bar:SetShadowColor(colors:GetColor("barTextShadow", module, key))
 		end
-		for bar in next, emphasizeAnchor.bars do
+		for bar in next, expiringAnchor.bars do
 			local module = bar:Get("bigwigs:module")
 			local key = bar:Get("bigwigs:option")
 			bar:SetColor(colors:GetColor("barEmphasized", module, key))
@@ -2840,7 +2861,7 @@ function plugin:OnPluginDisable()
 	for k in next, normalAnchor.bars do
 		k:Stop()
 	end
-	for k in next, emphasizeAnchor.bars do
+	for k in next, expiringAnchor.bars do
 		k:Stop()
 	end
 end
@@ -2855,7 +2876,7 @@ function plugin:PauseBar(_, module, text, eventId)
 		bar:Pause()
 		return
 	end
-	bar = getBar(emphasizeAnchor, module, text, eventId)
+	bar = getBar(expiringAnchor, module, text, eventId)
 	if bar then
 		bar:Pause()
 		return
@@ -2868,7 +2889,7 @@ function plugin:ResumeBar(_, module, text, eventId)
 		bar:Resume()
 		return
 	end
-	bar = getBar(emphasizeAnchor, module, text, eventId)
+	bar = getBar(expiringAnchor, module, text, eventId)
 	if bar then
 		bar:Resume()
 		return
@@ -2885,7 +2906,7 @@ function plugin:StopSpecificBar(_, module, text, eventId)
 		bar:Stop()
 		return
 	end
-	bar = getBar(emphasizeAnchor, module, text, eventId)
+	bar = getBar(expiringAnchor, module, text, eventId)
 	if bar then
 		bar:Stop()
 		return
@@ -2898,7 +2919,7 @@ function plugin:StopModuleBars(_, module)
 			k:Stop()
 		end
 	end
-	for k in next, emphasizeAnchor.bars do
+	for k in next, expiringAnchor.bars do
 		if k:Get("bigwigs:module") == module then
 			k:Stop()
 		end
@@ -2913,7 +2934,7 @@ function plugin:HasActiveBars()
 	if next(normalAnchor.bars) then
 		return true
 	end
-	if next(emphasizeAnchor.bars) then
+	if next(expiringAnchor.bars) then
 		return true
 	end
 	return false
@@ -2924,7 +2945,7 @@ function plugin:GetBarTimeLeft(module, text, eventId)
 	if bar then
 		return bar:GetRemainingTime()
 	end
-	bar = getBar(emphasizeAnchor, module, text, eventId)
+	bar = getBar(expiringAnchor, module, text, eventId)
 	if bar then
 		return bar:GetRemainingTime()
 	end
@@ -3173,12 +3194,12 @@ do
 	local isRetail = BigWigsLoader.isRetail
 	local isForever = BigWigsLoader.isForever
 	local function moveBar(bar)
-		plugin:EmphasizeBar(bar)
+		plugin:SetBarExpiring(bar)
 		if isRetail or isForever then
 			plugin:SendMessage("BigWigs_BarEmphasized", plugin, bar)
 		end
 		rearrangeBars(normalAnchor)
-		rearrangeBars(emphasizeAnchor)
+		rearrangeBars(expiringAnchor)
 	end
 
 	function plugin:BigWigs_StartBar(_, module, key, text, time, icon, maxQueueDuration, maxTime, eventId, spellIndicators)
@@ -3204,7 +3225,7 @@ do
 			else
 				bar:Start(maxTime)
 			end
-			self:EmphasizeBar(bar, true)
+			self:SetBarExpiring(bar, true)
 		else
 			bar:Start(maxTime)
 			local iconWidth = db.normalHeight
@@ -3299,7 +3320,7 @@ do
 				bar:SetTimeCallback(moveBar, db.emphasizeTime)
 			end
 		end
-		local anchor = bar:Get("bigwigs:anchor") == "expPosition" and emphasizeAnchor or normalAnchor
+		local anchor = bar:Get("bigwigs:anchor") == "expPosition" and expiringAnchor or normalAnchor
 		rearrangeBars(anchor)
 		local height = bar:Get("bigwigs:emphasized") and db.expHeight or db.normalHeight
 		local iconWidth = (db.icon and currentBarStyler.barDecorationEnabled and db.iconWidthOffset ~= 0) and math.max(height + db.iconWidthOffset, 1) or height
@@ -3308,7 +3329,7 @@ do
 		bar:SetIcon(icon, GetIconTexCoord(iconWidth, height))
 		if isRetail or isForever then -- The following callbacks are now deprecated and will eventually be entirely removed
 			self:SendMessage("BigWigs_BarCreated", self, bar, module, key, text, time, icon, maxQueueDuration)
-			-- Check if :EmphasizeBar(bar) was run and trigger the callback.
+			-- Check if :SetBarExpiring(bar) was run and trigger the callback.
 			-- Bit of a roundabout method to approaching this so that we purposely keep callbacks firing last.
 			if bar:Get("bigwigs:emphasized") then
 				self:SendMessage("BigWigs_BarEmphasized", self, bar)
@@ -3318,19 +3339,19 @@ do
 end
 
 --------------------------------------------------------------------------------
--- Emphasize
+-- Expiring Bars
 --
 
-function plugin:EmphasizeBar(bar, freshBar)
+function plugin:SetBarExpiring(bar, freshBar)
 	if db.emphasizeMove then
 		normalAnchor.bars[bar] = nil
-		emphasizeAnchor.bars[bar] = true
+		expiringAnchor.bars[bar] = true
 		bar:Set("bigwigs:anchor", "expPosition")
 	end
 	if not freshBar then
 		currentBarStyler.BarStopped(bar) -- Only call BarStopped on bars that have already started (ApplyStyle was called on them first)
 		if db.emphasizeRestart then
-			bar:Start() -- restart the bar -> remaining time is a full length bar again after moving it to the emphasize anchor
+			bar:Start() -- restart the bar -> remaining time is a full length bar again after moving it to the expiring anchor
 		end
 	end
 	local module = bar:Get("bigwigs:module")
@@ -3454,7 +3475,7 @@ function plugin:EmphasizeBar(bar, freshBar)
 			end
 		end
 	end
-	bar:SetFrameLevel(105) -- Put emphasized bars just above normal bars (LibCandyBar 100)
+	bar:SetFrameLevel(105) -- Put expiring bars just above normal bars (LibCandyBar 100)
 	currentBarStyler.ApplyStyle(bar)
 	if not freshBar then
 		bar.candyBarIconFrame:SetTexCoord(GetIconTexCoord(iconWidth, height))
