@@ -22,8 +22,6 @@ mod:UseCustomTimers(true)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 
 local breathCount = 1
 local parasiteCount = 1
@@ -62,37 +60,22 @@ function mod:GetOptions()
 	}
 end
 
-function mod:OnBossEnable()
-	backupBars = {}
-
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
-
 	breathCount = 1
 	parasiteCount = 1
 	slamCount = 1
 	roarCount = 1
 
 	self:Berserk(372, true)
-end
 
-function mod:OnBossDisable()
-	for eventID in next, backupBars do
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
+	self:SetTimelineHandler("Timeline")
 end
 
 --------------------------------------------------------------------------------
 -- Timeline Event Handlers
 --
 
-function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
-		if eventInfo.source ~= 0 then return end
+function mod:Timeline(eventInfo)
 		local duration = eventInfo.duration
 		local durationRounded = self:RoundNumber(duration, 0)
 		eventInfo.durationRounded = durationRounded
@@ -107,55 +90,9 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 		end
 
 		if barInfo then
-			activeBars[eventInfo.id] = barInfo
-		elseif self:ShouldShowBars() and not self:IsWiping() then
-			self:ErrorForTimelineEvent(eventInfo)
-			backupBars[eventInfo.id] = true
-			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-			end
+			barInfo.noBar = true -- Every handler starts its own bar
 		end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		if state == 2 or state == 3 then -- Finished or Canceled
-			self:StopBar(barInfo.msg)
-
-			if state == 2 and barInfo.onFinished and self:ShouldShowBars() then -- Finished
-				barInfo.onFinished()
-			end
-
-			activeBars[eventID] = nil
-		end
-	elseif backupBars[eventID] then
-		local newState = C_EncounterTimeline.GetEventState(eventID)
-		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif newState == 3 then -- Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		elseif newState == 2 then -- Enum.EncounterTimelineEventState.Finished
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		activeBars[eventID] = nil
-	elseif backupBars[eventID] then
-		backupBars[eventID] = nil
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
+		return barInfo
 end
 
 --------------------------------------------------------------------------------
