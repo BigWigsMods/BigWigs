@@ -342,6 +342,7 @@ do
 				[3004] = "BigWigs_TheVenomousAbyss",
 				[3095] = "BigWigs_TheUnbindingOfKithix",
 				[3051] = public.isNext and "BigWigs_TheWorldcore" or nil,
+				[3086] = public.isNext and "BigWigs_MidnightLairs" or nil,
 			}
 		}
 	else -- Retail
@@ -388,6 +389,7 @@ do
 				[3004] = "BigWigs_TheVenomousAbyss",
 				[3095] = "BigWigs_TheUnbindingOfKithix",
 				[3051] = public.isNext and "BigWigs_TheWorldcore" or nil,
+				[3086] = public.isNext and "BigWigs_MidnightLairs" or nil,
 			}
 		}
 	end
@@ -489,6 +491,7 @@ do
 		[3004] = mn, -- The Venomous Abyss
 		[3095] = mn, -- The Unbinding of Kith'ix
 		[3051] = public.isNext and mn or nil, -- The Worldcore
+		[3086] = public.isNext and mn or nil, -- The Gearhold
 
 
 		--[[ LittleWigs: Classic ]]--

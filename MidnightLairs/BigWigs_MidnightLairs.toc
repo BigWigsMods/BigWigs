@@ -30,8 +30,9 @@
 ## Dependencies: BigWigs
 
 ## X-Category: Raid
-## X-BigWigs-LoadOn-InstanceId: 2987
+## X-BigWigs-LoadOn-InstanceId: 2987, 3086
 
 Nymrissa.lua
+Noctinaxx.lua
 
 !Options.lua
