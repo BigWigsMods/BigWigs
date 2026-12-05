@@ -180,7 +180,8 @@ end
 
 function mod:ResetCounts()
 	-- Stop Throw Junk on phase
-	for barInfo in next, timedBars do
+	local barInfo = next(timedBars)
+	if barInfo then
 		self:StopBar(barInfo.msg)
 		barInfo:onCanceled() -- cancel Fling Fish
 
@@ -188,7 +189,6 @@ function mod:ResetCounts()
 		barInfo.timer = nil
 
 		timedBars[barInfo] = nil
-		break
 	end
 
 	durationEventCount = {}

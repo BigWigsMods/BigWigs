@@ -530,13 +530,13 @@ function mod:HandleBar(barInfo, eventInfo)
 		if barInfo.gapTimer then
 			-- Start the next bar when this one finishes
 			local onFinished = barInfo.onFinished
-			barInfo.onFinished = function(info, ...)
+			barInfo.onFinished = function(_, ...)
 				if not self:IsWiping() then
 					-- reuse the eventID to set the spell indicator for the next bar
-					self:Bar(info.key, info.gapTimer, CL.count:format(self:GetRename(info.key, info.renamePosition), spellCount[info.key]), nil, info.eventID)
+					self:Bar(barInfo.key, barInfo.gapTimer, CL.count:format(self:GetRename(barInfo.key, barInfo.renamePosition), spellCount[barInfo.key]), nil, barInfo.eventID)
 				end
 				if onFinished then
-					return onFinished(info, ...)
+					return onFinished(barInfo, ...)
 				end
 			end
 		end
