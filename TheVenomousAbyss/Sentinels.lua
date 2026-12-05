@@ -16,8 +16,6 @@ mod:SetStage(1)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 
 local durationEventCount = {}
 local isIntermission = false
@@ -103,15 +101,7 @@ end
 -- Initialization
 --
 
-function mod:OnBossEnable()
-	backupBars = {}
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
 	self:SetStage(1)
 	durationEventCount = {}
 	isIntermission = false
@@ -141,6 +131,8 @@ function mod:OnEncounterStart()
 		berserkCD = 420
 		self:Bar("berserk", berserkCD, self:GetRename("berserk"), 26662)
 	end
+
+	self:SetTimelineHandler("Timeline")
 end
 
 -- Blizzard adds then cancels a few seconds later if they aren't going to happen which messes up counts.
@@ -152,8 +144,7 @@ end
 -- Timeline Event Handlers
 --
 
-function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:Timeline(eventInfo)
 	local barInfo = nil
 
 	local stage = self:GetStage()
@@ -248,67 +239,26 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.eventID = eventInfo.id
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration or eventInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
-		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
+	return barInfo
 end
 
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local state = C_EncounterTimeline.GetEventState(eventID)
-
-	local barInfo = activeBars[eventID]
-	if barInfo then
-
-		if barInfo.key == 1296878 and state == 2 and self:ShouldShowBars() then -- Shifting Protovenom Finished
-			self:StopBlizzMessages(0.3) -- Vashnik infects players with a [Shifting Protovenom]!
-			-- self:Message(1296878, "red", self:GetRename(1296878, 2))
-			self:ScheduleTimer(function()
-				self:StopBar(barInfo.msg)
-				barInfo:onFinished()
-			end, 5)
-			return true -- skip state
-		end
-
-		if state == 2 then -- Finished
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onFinished and self:ShouldShowBars() then
-				barInfo:onFinished()
+function mod:OnTimelineStateChanged(eventID, state)
+	if state ~= 2 or not self:ShouldShowBars() then return end -- Finished
+	for id, barInfo in self:IterateTimelineBars() do
+		if id == eventID then
+			if barInfo.key == 1296878 then -- Shifting Protovenom, the debuffs go out 5s after the event finishes
+				barInfo.ignoreState = true -- Skip the prototype's finish
+				barInfo.noStopBar = true -- Keep the bar running when the event is removed
+				self:StopBlizzMessages(0.3) -- Vashnik infects players with a [Shifting Protovenom]!
+				-- self:Message(1296878, "red", self:GetRename(1296878, 2))
+				self:ScheduleTimer(function()
+					self:StopBar(barInfo.msg)
+					barInfo:onFinished()
+				end, 5)
 			end
-		elseif state == 3 then -- Canceled
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onCanceled and self:ShouldShowBars() then
-				barInfo:onCanceled()
-			end
-		end
-	elseif backupBars[eventID] then
-		if state == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif state == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif state == 2 or state == 3 then -- Enum.EncounterTimelineEventState.Finished / Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+			return
 		end
 	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	activeBars[eventID] = nil
-	backupBars[eventID] = nil
 end
 
 --------------------------------------------------------------------------------
@@ -343,7 +293,7 @@ function mod:ShiftingProtovenom()
 	-- show a bar for the next cast on end (since blizzard doesn't)
 	local barOnFinish = self:GetStage() > 1 and protovenomCount < 3 and 41 or nil -- debuff to debuff time
 
-	-- finish is handled in OnTimelineEventChanged
+	-- finish is handled in :OnTimelineStateChanged
 	return {
 		duration = newDuration,
 		msg = barText,

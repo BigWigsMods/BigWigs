@@ -16,8 +16,6 @@ mod:SetBlockedUnitsForWipeHealthCheck({[268201] = true}) -- Mindstinger Egg
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 
 local durationEventCount = {}
 local trackedBars = {}
@@ -112,21 +110,7 @@ end
 -- Initialization
 --
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "MythicTimeline")
-	elseif self:Heroic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "HeroicTimeline")
-	else
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "EasyTimeline")
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
 	self:SetStage(1)
 	durationEventCount = {}
 	trackedBars = {}
@@ -141,6 +125,8 @@ function mod:OnEncounterStart()
 	graspCount = 1
 	nullGateCount = 1
 	negationCount = 1
+
+	self:SetTimelineHandler(self:Mythic() and "MythicTimeline" or self:Heroic() and "HeroicTimeline" or "EasyTimeline")
 end
 
 -- function mod:ResetCounts()
@@ -156,16 +142,16 @@ end
 -- Timeline Event Handlers
 --
 
--- Some events are Finished immediately and we need to be able to cancel them on phase change
+-- Some events are Finished and removed immediately and we need to be able to cancel them on
+-- phase change. The prototype starts their bar, but they are ended by the module itself.
 local function trackBar(barInfo)
 	barInfo.ignoreState = true
-	barInfo.finishOnDuration = true
+	barInfo.noStopBar = true -- Keep the bar running when the event is removed
 	trackedBars[#trackedBars + 1] = barInfo
 	return barInfo
 end
 
-function mod:MythicTimeline(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:MythicTimeline(eventInfo)
 	local barInfo = nil
 
 	local stage = self:GetStage()
@@ -240,11 +226,10 @@ function mod:MythicTimeline(_, eventInfo)
 		end
 	end
 
-	self:HandleBar(barInfo, eventInfo)
+	return self:HandleBar(barInfo, eventInfo)
 end
 
-function mod:HeroicTimeline(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:HeroicTimeline(eventInfo)
 	local barInfo = nil
 
 	local stage = self:GetStage()
@@ -319,13 +304,12 @@ function mod:HeroicTimeline(_, eventInfo)
 		end
 	end
 
-	self:HandleBar(barInfo, eventInfo)
+	return self:HandleBar(barInfo, eventInfo)
 end
 
 -- Normal, LFR and Story share stage 1, Story just doesn't have Abyssal Grasp or Unspeakable Horrors
 -- XXX Normal is unconfirmed, assumed to be LFR with Heroic's Negation in stage 2
-function mod:EasyTimeline(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:EasyTimeline(eventInfo)
 	local barInfo = nil
 
 	local stage = self:GetStage()
@@ -398,142 +382,43 @@ function mod:EasyTimeline(_, eventInfo)
 		end
 	end
 
-	self:HandleBar(barInfo, eventInfo)
+	return self:HandleBar(barInfo, eventInfo)
 end
 
-function mod:HandleBar(barInfo, eventInfo, noAfterBossError)
-	local eventID = eventInfo and eventInfo.id or 0
-	if barInfo then
-		local duration = barInfo.duration or (eventInfo and eventInfo.duration)
-		-- delay extends the duration (ie, to correspond to the end of a cast instead of the start)
-		local delay = barInfo.delay or 0
-		if delay ~= 0 then
-			if type(duration) == "table" then
-				duration[1] = duration[1] + delay
-			else
-				duration = duration + delay
-			end
-		end
-		local spellIndicators = eventID > 0 and eventID -- don't try to show indicators for fake events
-
-		if barInfo.finishOnDuration then
-			local finishDuration = (type(duration) == "table" and duration[1] or duration) - delay
-			barInfo._stopTimer = self:ScheduleTimer(function() self:StopTimelineBar(barInfo, true) end, finishDuration)
-		end
-
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, duration, barInfo.msg, barInfo.icon, spellIndicators)
-		end
-
-		barInfo.eventID = eventID
-		barInfo.state = 0
-		if eventID ~= 0 then
-			activeBars[eventID] = barInfo
-		end
-
-	elseif barInfo == nil and self:ShouldShowBars() then
-		if not noAfterBossError then
-			self:ErrorForTimelineEvent(eventInfo)
-		end
-		backupBars[eventID] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventID, eventID)
-
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		if state == 1 then -- Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		end
+-- Tracked bars finish when their duration runs out instead of on the event state
+function mod:HandleBar(barInfo, eventInfo)
+	if barInfo and barInfo.noStopBar then
+		local duration = barInfo.duration or eventInfo.duration
+		barInfo.stopTimer = self:ScheduleTimer("EndTrackedBar", type(duration) == "table" and duration[1] or duration, barInfo, true)
 	end
+	return barInfo
 end
 
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local state = C_EncounterTimeline.GetEventState(eventID)
-	local barInfo = activeBars[eventID]
-
-	-- everything is canceled when stage 1 ends, but the queued bars aren't tied to their events anymore
-	if state == 3 and self:GetStage() == 1 and next(trackedBars) then -- Canceled
-		self:StopTrackedBars()
-		-- self:StageTwoStart() -- XXX if this is reliable, we can start the p2 bars early
+function mod:EndTrackedBar(barInfo, isFinished)
+	if barInfo.ended then return end
+	barInfo.ended = true
+	if barInfo.stopTimer then
+		self:CancelTimer(barInfo.stopTimer)
+		barInfo.stopTimer = nil
 	end
-
-	if barInfo and not barInfo.ignoreState then
-		if state == 2 then -- Finished
-				if barInfo.delay then
-					if barInfo.onFinished and self:ShouldShowBars() and not self:IsWiping() then
-						barInfo:onFinished()
-					end
-					barInfo._delayTimer = self:ScheduleTimer(function() self:StopTimelineBar(barInfo, true) end, barInfo.delay)
-				else
-					self:StopBar(barInfo.msg)
-					if barInfo.onFinished and self:ShouldShowBars() and not self:IsWiping() then
-						barInfo:onFinished()
-					end
-					barInfo.state = state
-					activeBars[eventID] = nil
-				end
-		elseif state == 3 then -- Canceled
-			self:StopBar(barInfo.msg)
-			if barInfo.onCanceled and self:ShouldShowBars() then
-				barInfo:onCanceled()
-			end
-			barInfo.state = state
-			activeBars[eventID] = nil
-		end
-	elseif backupBars[eventID] then
-		if state == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif state == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif state == 2 or state == 3 then -- Enum.EncounterTimelineEventState.Finished / Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	activeBars[eventID] = nil
-	backupBars[eventID] = nil
-end
-
-function mod:StopTimelineBar(barInfo, isFinished)
-	if not barInfo then return end
-	if barInfo.state == 2 or barInfo.state == 3 then return end -- already ended
-
-	-- Clean up barInfo.finishOnDuration
-	if barInfo._stopTimer then
-		self:CancelTimer(barInfo._stopTimer)
-		barInfo._stopTimer = nil
-	end
-
-	-- Handle delayed events: onFinished called on normal finish, onFinishedDelayed called after the delay
-	if isFinished and barInfo.delay and not barInfo._delayTimer then
-		if barInfo.onFinished and self:ShouldShowBars() and not self:IsWiping() then
-			barInfo:onFinished()
-		end
-		barInfo._delayTimer = self:ScheduleTimer(function() self:StopTimelineBar(barInfo, isFinished) end, barInfo.delay)
-		barInfo.ignoreState = true -- don't get canceled
-		return
-
-	elseif not isFinished and barInfo._delayTimer then
-		self:CancelTimer(barInfo._delayTimer)
-		barInfo._delayTimer = nil
-	end
-
 	self:StopBar(barInfo.msg)
-	local callback = barInfo.delay and "onFinishedDelayed" or "onFinished"
-	if isFinished and barInfo[callback] and self:ShouldShowBars() and not self:IsWiping() then
-		barInfo[callback](barInfo)
-	end
-
-	barInfo.state = isFinished and 2 or 3 -- Finished/Canceled
-	if barInfo.eventID then
-		activeBars[barInfo.eventID] = nil
+	if isFinished and barInfo.onFinished and self:ShouldShowBars() and not self:IsWiping() then
+		barInfo:onFinished()
 	end
 end
 
 function mod:StopTrackedBars()
 	for i = #trackedBars, 1, -1 do
-		self:StopTimelineBar(trackedBars[i])
+		self:EndTrackedBar(trackedBars[i])
 		trackedBars[i] = nil
+	end
+end
+
+function mod:OnTimelineStateChanged(_, state)
+	-- everything is canceled when stage 1 ends, but the queued bars aren't tied to their events anymore
+	if state == 3 and self:GetStage() == 1 and next(trackedBars) then -- Canceled
+		self:StopTrackedBars()
+		-- self:StageTwoStart() -- XXX if this is reliable, we can start the p2 bars early
 	end
 end
 
@@ -595,18 +480,20 @@ end
 function mod:DarkDevastation()
 	local barText = CL.count:format(self:GetRename(1304930), devastationCount)
 	devastationCount = devastationCount + 1
-	local delay = not self:Tank() and 4 or nil -- show timer to the damage for non-tanks
+	local offset = not self:Tank() and 4 or nil -- show timer to the damage for non-tanks
+	local function onCast()
+		self:Message(1304930, "purple", CL.casting:format(barText))
+		self:PlaySound(1304930, "alert")
+		if self:Tank() then
+			self:CastBar(1304930, 4, 2)
+		end
+	end
 	return {
 		msg = barText,
 		key = 1304930,
-		delay = delay,
-		onFinished = function()
-			self:Message(1304930, "purple", CL.casting:format(barText))
-			self:PlaySound(1304930, "alert")
-			if self:Tank() then
-				self:CastBar(1304930, 4, 2)
-			end
-		end,
+		offset = offset,
+		onOffset = offset and onCast, -- With an offset the bar runs past the cast
+		onFinished = not offset and onCast or nil,
 	}
 end
 
@@ -627,10 +514,10 @@ function mod:Extinguish(duration)
 	return {
 		msg = barText,
 		key = 1304424,
-		delay = self:Mythic() and 7 or 8, -- show timer to the damage
+		offset = self:Mythic() and 7 or 8, -- show timer to the damage
 		count = count,
 		orbMessageTimer = orbTimer,
-		onFinished = function()
+		onOffset = function() -- The cast, the bar runs on to the damage
 			self:StopBlizzMessages(1)
 			self:Message(1304424, "red", CL.casting:format(barText))
 			self:PlaySound(1304424, "alarm")
@@ -700,11 +587,11 @@ function mod:DivineRadiance()
 	return {
 		msg = barText,
 		key = 1303169,
-		delay = 4, -- timer to when boss is stunned
-		-- onFinished = function()
+		offset = 4, -- timer to when boss is stunned
+		-- onOffset = function()
 		-- 	mod:ResetCounts()
 		-- end,
-		onFinishedDelayed = function()
+		onFinished = function()
 			self:Message(1303169, "cyan", barText)
 			self:PlaySound(1303169, "long")
 		end,
