@@ -37,8 +37,6 @@ mod:UseCustomTimers(true)
 local timelineEventCount = 0
 local storedTimelineEvents = {}
 local scheduleBackups = nil
-local activeBars = {}
-local backupBars = {}
 local countForDuration = {}
 local lastStaged = 0
 local nextRadiantBarrier = 0
@@ -115,24 +113,10 @@ function mod:GetOptions()
 	}
 end
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersMythic")
-	elseif self:Heroic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersHeroic")
-	else
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimerOther")
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
 	self:SetStage(1)
 	countForDuration = {}
 	timelineEventCount = 0
-	activeBars = {}
 	storedTimelineEvents = {}
 	scheduleBackups = nil
 
@@ -160,14 +144,13 @@ function mod:OnEncounterStart()
 			self:RegisterEvent("ENCOUNTER_WARNING")
 		end
 	end
+
+	self:SetTimelineHandler(self:Mythic() and "TimersMythic" or self:Heroic() and "TimersHeroic" or "TimerOther")
 end
 
 function mod:OnBossDisable()
 	if self:Mythic() then
 		self:SendMessage("BigWigs_AllowBlizzMessages")
-	end
-	for eventID in next, backupBars do
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
 	end
 end
 
@@ -180,24 +163,19 @@ function mod:IsIntermission()
 	return stage ~= self:RoundNumber(stage, 0)
 end
 
-function mod:StartBackupBar(eventInfo, timerAdjustment)
-	if not eventInfo then return end -- if we started our own bar this will be nil
+-- Match an event outside of the timeline handler, the helpers start their own bars
+local function matchEvent(self, eventInfo, barInfo)
+	if barInfo then
+		barInfo.noBar = true
+		self:HandleTimelineEvent(eventInfo, barInfo)
+	end
+end
+
+-- Backup bar for a stored event that was never matched, skipped if it won't happen before Radiant Barrier
+local function startBackupBar(self, eventInfo)
 	if not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then return end
-
-	if UnitExists("boss2") then -- Prevent debug info when one of the dragons die
-		self:ErrorForTimelineEvent(eventInfo)
-	end
-	backupBars[eventInfo.id] = true
-	local timer = eventInfo.duration
-	if timerAdjustment then
-		timer = timer - (GetTime() - eventInfo.timestamp)
-	end
-	self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), timer, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-	local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-	if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-		self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-	end
+	eventInfo.duration = eventInfo.duration - (GetTime() - eventInfo.timestamp)
+	self:HandleTimelineEvent(eventInfo)
 end
 
 -- Allowing a custom buffer so it can be tweaked per ability.
@@ -209,8 +187,7 @@ function mod:IsBeforeRadiantBarrier(duration, customBuffer)
 	return true
 end
 
-function mod:TimersMythic(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersMythic(eventInfo)
 	timelineEventCount = timelineEventCount + 1
 	local duration = eventInfo.duration
 	local durationRounded = self:RoundNumber(duration, 0)
@@ -286,7 +263,11 @@ function mod:TimersMythic(_, eventInfo)
 					elseif countForDuration[durationRounded] == 2 then
 						barInfo = self:Rakfang(eventInfo)
 					end
-					mythicBreathOrRakfang[eventInfo.id] = barInfo
+					if barInfo then
+						mythicBreathOrRakfang[eventInfo.id] = barInfo
+						barInfo.ignoreState = true -- Handled in :OnTimelineStateChanged
+						barInfo.noStopBar = barInfo.this == self.DreadBreath -- Stopped by :DreadBreath
+					end
 					mythicRakfangHasPassed = false
 				elseif durationRounded == 48 then -- Gloom
 					barInfo = self:Gloom(eventInfo)
@@ -319,14 +300,14 @@ function mod:TimersMythic(_, eventInfo)
 				if self:IsBeforeRadiantBarrier(eventInfo.duration, 5) then -- Breath buffer
 					barInfo = self:DreadBreath(eventInfo)
 				else -- not happening
-					return
+					return false
 				end
 			-- Vaelwing also gets lost, so we re-capture that where we can
 			elseif durationRounded == 17 or durationRounded == 24 then -- Vaelwing
 				if self:IsBeforeRadiantBarrier(eventInfo.duration) then -- Breath buffer
 					barInfo = self:Vaelwing(eventInfo)
 				else -- not happening
-					return
+					return false
 				end
 			else
 				eventInfo.timestamp = GetTime()
@@ -345,16 +326,15 @@ function mod:TimersMythic(_, eventInfo)
 							local isPossibleVaelwingBackup = storedEventInfo.durationRounded >= 15 and storedEventInfo.durationRounded <= 25
 							if self:IsBeforeRadiantBarrier(adjustedDuration) and isPossibleVaelwingBackup then
 								storedEventInfo.duration = adjustedDuration
-								barInfo = self:Vaelwing(storedEventInfo)
-								activeBars[storedEventInfo.id] = barInfo
+								matchEvent(self, storedEventInfo, self:Vaelwing(storedEventInfo))
 							else
-								self:StartBackupBar(storedEventInfo, true)
+								startBackupBar(self, storedEventInfo)
 							end
 						end
 					end
 					storedTimelineEvents = {}
 				end, delayedTimer)
-				return
+				return false
 			end
 		end
 	else -- Intermissions
@@ -370,24 +350,24 @@ function mod:TimersMythic(_, eventInfo)
 							if event.durationRounded == 23 then
 								event.duration = 25 -- Correct blizzard timer
 							end
-							activeBars[event.id] = self:DreadBreath(event)
+							matchEvent(self, event, self:DreadBreath(event))
 						elseif event.durationRounded == 18 then -- Nullbeam
-							activeBars[event.id] = self:Nullbeam(event)
+							matchEvent(self, event, self:Nullbeam(event))
 							-- Start our own timer
 							self:Bar(1244672, event.duration + 9.5, CL.count:format(self:GetRename(1244672), 1), nil, event.id) -- Nullzone icon(s)
 						else
-							self:StartBackupBar(event, true)
+							startBackupBar(self, event)
 						end
 					elseif stageFloor == 2 then -- Stage 2.5
 						if event.durationRounded == 13 then -- Void Howl
-							activeBars[event.id] = self:VoidHowl(event)
+							matchEvent(self, event, self:VoidHowl(event))
 						elseif event.durationRounded == 18 then -- Gloom
-							activeBars[event.id] = self:Gloom(event)
+							matchEvent(self, event, self:Gloom(event))
 						elseif event.durationRounded == 23 then -- Dread Breath
 							event.duration = 25 -- Correct blizzard timer
-							activeBars[event.id] = self:DreadBreath(event)
+							matchEvent(self, event, self:DreadBreath(event))
 						else
-							self:StartBackupBar(event, true)
+							startBackupBar(self, event)
 						end
 					end
 				end
@@ -397,14 +377,14 @@ function mod:TimersMythic(_, eventInfo)
 	end
 
 	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:StartBackupBar(eventInfo)
+		barInfo.noBar = true -- The helpers start their own bars
+	elseif not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
+		return false -- Won't happen before Radiant Barrier, so no backup bar either
 	end
+	return barInfo
 end
 
-function mod:TimersHeroic(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersHeroic(eventInfo)
 	timelineEventCount = timelineEventCount + 1
 	local duration = eventInfo.duration
 	local durationRounded = self:RoundNumber(duration, 0)
@@ -518,16 +498,15 @@ function mod:TimersHeroic(_, eventInfo)
 						local isPossibleRakfangBackup = storedEventInfo.durationRounded == 25 or storedEventInfo.durationRounded == 31
 						if self:IsBeforeRadiantBarrier(adjustedDuration) and isPossibleRakfangBackup then -- Rakfang backup
 							storedEventInfo.duration = adjustedDuration
-							barInfo = self:Rakfang(storedEventInfo)
-							activeBars[storedEventInfo.id] = barInfo
+							matchEvent(self, storedEventInfo, self:Rakfang(storedEventInfo))
 						else
-							self:StartBackupBar(storedEventInfo, true)
+							startBackupBar(self, storedEventInfo)
 						end
 					end
 				end
 				storedTimelineEvents = {}
 			end, delayedTimer)
-			return
+			return false
 		end
 	else -- Intermissions
 		if durationRounded == 8 then -- Midnight Flames
@@ -536,14 +515,14 @@ function mod:TimersHeroic(_, eventInfo)
 	end
 
 	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:StartBackupBar(eventInfo)
+		barInfo.noBar = true -- The helpers start their own bars
+	elseif not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
+		return false -- Won't happen before Radiant Barrier, so no backup bar either
 	end
+	return barInfo
 end
 
-function mod:TimerOther(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimerOther(eventInfo)
 	timelineEventCount = timelineEventCount + 1
 	local duration = eventInfo.duration
 	local durationRounded = self:RoundNumber(duration, 0)
@@ -651,12 +630,12 @@ function mod:TimerOther(_, eventInfo)
 				scheduleBackups = nil
 				if self:ShouldShowBars() and not self:IsWiping() then
 					for i = 1, #storedTimelineEvents do
-						self:StartBackupBar(storedTimelineEvents[i], true)
+						startBackupBar(self, storedTimelineEvents[i])
 					end
 				end
 				storedTimelineEvents = {}
 			end, 3) -- breaths can take a while to trigger.
-			return
+			return false
 		end
 	else -- Intermissions
 		if durationRounded == 8 then -- Midnight Flames
@@ -665,72 +644,41 @@ function mod:TimerOther(_, eventInfo)
 	end
 
 	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:StartBackupBar(eventInfo)
+		barInfo.noBar = true -- The helpers start their own bars
+	elseif not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
+		return false -- Won't happen before Radiant Barrier, so no backup bar either
 	end
+	return barInfo
 end
 
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local newState = C_EncounterTimeline.GetEventState(eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		if newState == 2 or newState == 3 then
-			-- START: After entering stage 2 on mythic, Blizz wrongly starts a Rakfang and Breath timer with the same durations. Rakfang is correct, but the Breath happens later.
-			if mythicBreathOrRakfang[eventID] then
-				if not mythicRakfangHasPassed then -- When Rakfang is cast we stop the bar like normal, when the Breath is cast we return, as we stop that in the :DreadBreath function
-					mythicRakfangHasPassed = true
-					for id, info in next, mythicBreathOrRakfang do
-						activeBars[id] = nil
-						if info.this == self.Rakfang then
-							self:StopBar(info.msg)
-							info.onFinished()
-						end
-					end
-				end
-				return
-			end
-			-- END
-
-			self:StopBar(barInfo.msg)
-			if newState == 2 then -- Finished
-				if barInfo.onFinished then
-					barInfo.onFinished()
-				end
-				local storedEventInfo = table.remove(storedTimelineEvents, 1)
-				if storedEventInfo and storedEventInfo.duration then
-					if self:IsBeforeRadiantBarrier(storedEventInfo.duration, storedEventInfo.customBuffer) then
-						activeBars[storedEventInfo.id] = barInfo.this(self, storedEventInfo)
-					end
-				end
-			elseif newState == 3 then -- Canceled
-				if barInfo.onCanceled then
-					barInfo.onCanceled()
+function mod:OnTimelineStateChanged(eventId, state)
+	if state ~= 2 and state ~= 3 then return end -- Enum.EncounterTimelineEventState.Finished / Canceled
+	-- START: After entering stage 2 on mythic, Blizz wrongly starts a Rakfang and Breath timer with the same durations. Rakfang is correct, but the Breath happens later.
+	if mythicBreathOrRakfang[eventId] then
+		if not mythicRakfangHasPassed then -- When Rakfang is cast we stop the bar like normal, when the Breath is cast we return, as we stop that in the :DreadBreath function
+			mythicRakfangHasPassed = true
+			for id, info in next, mythicBreathOrRakfang do
+				self:StopTimelineBar(id) -- The Breath has noStopBar set
+				if info.this == self.Rakfang then
+					info.onFinished()
 				end
 			end
-			activeBars[eventID] = nil
 		end
-	elseif backupBars[eventID] then
-		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif newState == 3 then -- Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		elseif newState == 2 then -- Enum.EncounterTimelineEventState.Finished
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
+		return
 	end
-end
+	-- END
 
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		activeBars[eventID] = nil
-	elseif backupBars[eventID] then
-		backupBars[eventID] = nil
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+	if state ~= 2 then return end
+	for id, barInfo in self:IterateTimelineBars() do
+		if id == eventId then
+			local storedEventInfo = table.remove(storedTimelineEvents, 1)
+			if storedEventInfo and storedEventInfo.duration then
+				if self:IsBeforeRadiantBarrier(storedEventInfo.duration, storedEventInfo.customBuffer) then
+					matchEvent(self, storedEventInfo, barInfo.this(self, storedEventInfo))
+				end
+			end
+			return
+		end
 	end
 end
 

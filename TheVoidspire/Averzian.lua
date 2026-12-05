@@ -26,8 +26,6 @@ mod:UseCustomTimers(true)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 local durationEventCount = {}
 
 local shadowAdvanceCount = 1
@@ -66,19 +64,7 @@ function mod:GetOptions()
 	}
 end
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersMythic")
-	else
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersOther")
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
 	durationEventCount = {}
 
 	shadowAdvanceCount = 1
@@ -87,20 +73,15 @@ function mod:OnEncounterStart()
 	oblivionsWrathCount = 1
 	voidFallCount = 1
 	darkUpheavalCount = 1
-end
 
-function mod:OnBossDisable()
-	for eventID in next, backupBars do
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
+	self:SetTimelineHandler(self:Mythic() and "TimersMythic" or "TimersOther")
 end
 
 --------------------------------------------------------------------------------
 -- Timeline Event Handlers
 --
 
-function mod:TimersMythic(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersMythic(eventInfo)
 	local durationRounded = self:RoundNumber(eventInfo.duration, 0)
 	eventInfo.durationRounded = durationRounded
 	local barInfo
@@ -127,44 +108,30 @@ function mod:TimersMythic(_, eventInfo)
 		elseif (voidFallCount == 2 and durationEventCount[durationRounded] == 2)
 		or (voidFallCount >= 3 and durationEventCount[durationRounded] == 3) then -- Umbral Collapse
 			self:DummyUmbralEvent(eventInfo)
-			return
+			return false
 		elseif voidFallCount >= 3 and durationEventCount[durationRounded] == 1 then -- Shadow's Advance
 			barInfo = self:ShadowsAdvance(eventInfo)
 		end
 	end
 
 	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
+		barInfo.noBar = true -- Every handler starts its own bar
 	end
+	return barInfo
 end
 
 function mod:DummyUmbralEvent(eventInfo) -- Blizzard cancels this timer, but it does happen. We Schedule it ourselves.
 	local duration = eventInfo.duration
-	local fakeEventInfo = {
-		id = -eventInfo.id, -- Negative ID to avoid conflicts with real bars
-		duration = duration,
-	}
 	local fakeInfo = self:UmbralCollapse(eventInfo)
-	activeBars[fakeEventInfo.id] = fakeInfo
 	self:ScheduleTimer(function()
-		self:ENCOUNTER_TIMELINE_EVENT_REMOVED(nil, fakeEventInfo.id)
+		self:StopBar(fakeInfo.msg)
 		if self:ShouldShowBars() and fakeInfo.onFinished then
 			fakeInfo.onFinished()
 		end
 	end, duration)
 end
 
-function mod:TimersOther(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersOther(eventInfo)
 	local durationRounded = self:RoundNumber(eventInfo.duration, 0)
 	eventInfo.durationRounded = durationRounded
 	local barInfo
@@ -185,67 +152,21 @@ function mod:TimersOther(_, eventInfo)
 		durationEventCount[durationRounded] = (durationEventCount[durationRounded] or 0) + 1
 		if voidFallCount == 2 then -- 2 because we already incremented the count by 1 on pull
 				self:DummyUmbralEvent(eventInfo)
-			return
+			return false
 		else
 			if durationEventCount[durationRounded] == 1 then -- Shadow's Advance
 				barInfo = self:ShadowsAdvance(eventInfo)
 			elseif durationEventCount[durationRounded] == 2 then -- Umbral Collapse
 				self:DummyUmbralEvent(eventInfo)
-				return
+				return false
 			end
 		end
 	end
 
 	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
+		barInfo.noBar = true -- Every handler starts its own bar
 	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		if state == 2 or state == 3 then -- Finished or Canceled
-			self:StopBar(barInfo.msg)
-
-			if state == 2 and self:ShouldShowBars() and barInfo.onFinished then -- Finished
-				barInfo.onFinished()
-			end
-
-			activeBars[eventID] = nil
-		end
-	elseif backupBars[eventID] then
-		local newState = C_EncounterTimeline.GetEventState(eventID)
-		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif newState == 3 then -- Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		elseif newState == 2 then -- Enum.EncounterTimelineEventState.Finished
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		activeBars[eventID] = nil
-	elseif backupBars[eventID] then
-		backupBars[eventID] = nil
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
+	return barInfo
 end
 
 --------------------------------------------------------------------------------
