@@ -21,8 +21,8 @@
 ## Notes-koKR: BigWigs The Worldcore Modules
 ## Notes-ptBR: BigWigs The Worldcore Modules
 ## Notes-ruRU: BigWigs The Worldcore Modules
-## Notes-zhCN: BigWigs The Worldcore Modules
-## Notes-zhTW: BigWigs The Worldcore Modules
+## Notes-zhCN: BigWigs 世界之核模块
+## Notes-zhTW: BigWigs 世界之核模組
 ## IconTexture: Interface\AddOns\BigWigs\Media\Icons\minimap_raid.tga
 ## Version: @project-version@
 
