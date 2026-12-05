@@ -87,7 +87,7 @@ L.expansionNames = {
 	"The War Within", -- The War Within
 	"Midnight", -- Midnight
 }
---L.forever = "Forever" -- WoW Forever
+L.forever = "Forever" -- WoW Forever
 L.littleWigsExtras = {
 	["LittleWigs_Delves"] = "Tiefen",
 	["LittleWigs_CurrentSeason"] = "Aktuelle Saison",
@@ -889,11 +889,11 @@ L.emphasize = L.EMPHASIZE
 
 L.enable = "Aktiviert"
 L.move = "Bewegen"
---L.moveDesc = "Moves bars that are close to expiring to the expiring bars anchor. If this option is off, expiring bars will simply change size and color."
---L.moveAt = "Move at... (seconds)"
---L.normalBars = "Normal Bars"
---L.expiringBars = "Expiring Bars"
---L.expiringBarsDesc = "When a normal bar is close to expiring, it automatically becomes an expiring bar. Expiring bars can move to a separate anchor and change size and color to draw your attention."
+L.moveDesc = "Bewegt ablaufende Leisten zum ablaufenden Anker. Ist diese Option nicht aktiv, werden ablaufende Leisten lediglich in Größe und Farbe geändert."
+L.moveAt = "Bewegen bei... (Sekunden)"
+L.normalBars = "Normale Leisten"
+L.expiringBars = "Ablaufende Leisten"
+L.expiringBarsDesc = "Wenn eine normale Leiste bald abläuft, wird diese zu einer ablaufenden Leiste. Ablaufende Leisten können an einen separaten Anker bewegt werden und Größe sowie Farbe ändern, um Aufmerksamkeit zu erregen."
 L.align = "Ausrichtung"
 L.alignText = "Textausrichtung"
 L.alignTime = "Zeitausrichtung"
@@ -912,7 +912,7 @@ L.iconWidthOffset = "Symbol Breitenversatz"
 L.barHeightOffset = "Symbol Höhenversatz"
 L.font = "Schriftart"
 L.restart = "Neu starten"
---L.restartDesc = "Restarts expiring bars so they start from a full bar again."
+L.restartDesc = "Startet ablaufende Leisten neu, sodass sie wieder mit einer vollen Leiste beginnen."
 L.fill = "Füllen"
 L.fillDesc = "Füllt die Leisten anstatt sie zu entleeren."
 L.spacing = "Abstand"
@@ -1029,7 +1029,7 @@ L.colors = "Farben"
 L.text = "Text"
 L.textShadow = "Textschatten"
 L.expiring_normal = "Normal"
---L.expiring = "Expiring"
+L.expiring = "Ablaufend"
 L.emphasized = "Hervorgehoben"
 
 L.resetColorsDesc = "Setzt die obenstehenden Farben auf ihre Ausgangswerte zurück."
