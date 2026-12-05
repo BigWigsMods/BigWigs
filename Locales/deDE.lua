@@ -506,6 +506,69 @@ L.hideTooltipInCombat = "Tooltip im Kampf verstecken"
 L.customText = "Angepasster Text (Muss %s enthalten)"
 
 -----------------------------------------------------------------------
+-- EventLog.lua
+--
+
+--L.eventLogTitle = "BigWigs Event Log"
+--L.eventLogCheckUnmapped = "Check /bwlog for unmapped skills and let the developers know." -- Printed in chat after an encounter with unmapped timeline events, /bwlog is a slash command and should not be translated
+--L.eventLogEmpty = "Pull a boss with BigWigs enabled and the log will show up here."
+--L.eventLogNoLogs = "No logs recorded"
+--L.eventLogNoPulls = "No pulls"
+--L.eventLogPulls = "%d |4pull:pulls;" -- |4singular:plural; picks the right word for the number
+--L.eventLogDeleteEncounter = "Delete every %s pull" -- %s is the boss name
+--L.eventLogDeleteAll = "Delete every boss and pull"
+--L.eventLogDeletePull = "Delete this pull"
+--L.eventLogClick = "Click:"
+--L.eventLogCtrlShiftClick = "Ctrl-Shift-click:"
+--L.eventLogCannotUndo = "This cannot be undone."
+--L.eventLogSettings = "Log settings"
+--L.eventLogSettingsDesc = "Choose which pulls are kept."
+--L.eventLogKeepNewPulls = "Keep new pulls (existing logs stay)"
+--L.eventLogKillsOnly = "Kills only"
+--L.eventLogUnmatchedPullsOnly = "Only with unmatched events"
+--L.eventLogLogsPerEncounter = "Logs per encounter"
+--L.eventLogFilter = "Filter"
+--L.eventLogFilterOn = "on" -- Shown as "Filter (on)" while rows are hidden
+--L.eventLogEventType = "Event type"
+--L.eventLogTimelineEvents = "Timeline events"
+--L.eventLogEncounterWarnings = "Encounter warnings"
+--L.eventLogUnmatchedOnly = "Unmatched only"
+--L.eventLogShowEverything = "Show everything"
+--L.eventLogTabTable = "Table"
+--L.eventLogTabString = "String"
+--L.eventLogCopyHint = "The text is selected, press Ctrl-C (Cmd-C on Mac) to copy. Spell names and ids are secret and cannot be copied, use the Table tab and a screenshot for those."
+--L.eventLogEvents = "%d events"
+--L.eventLogUnmatched = "%d unmatched"
+--L.eventLogTruncated = "truncated"
+--L.eventLogRestored = "restored from a previous session"
+--L.eventLogColumnTime = "time" -- Column headers, keep them short
+--L.eventLogColumnStage = "stage"
+--L.eventLogColumnId = "id"
+--L.eventLogColumnDuration = "dur"
+--L.eventLogColumnState = "state"
+--L.eventLogColumnMatch = "mapped to"
+--L.eventLogColumnSecrets = "secrets"
+--L.eventLogResultKill = "kill" -- How a pull ended
+--L.eventLogResultWipe = "wipe"
+--L.eventLogResultInterrupted = "interrupted"
+--L.eventLogResultEnded = "ended"
+--L.eventLogResultRecording = "recording"
+--L.eventLogStateActive = "active" -- The state of a timeline event
+--L.eventLogStatePaused = "paused"
+--L.eventLogStateFinished = "finished"
+--L.eventLogStateCanceled = "canceled"
+--L.eventLogStateRemoved = "removed"
+--L.eventLogSeverity = "severity %s" -- The severity of a Blizzard encounter warning
+--L.eventLogMatchMatched = "matched" -- What a boss module made of a timeline event
+--L.eventLogMatchUnmatched = "unmatched"
+--L.eventLogMatchIgnored = "ignored"
+--L.eventLogMatchNotReported = "not reported"
+--L.eventLogWarningReplaced = "replaced" -- What a boss module made of a Blizzard encounter warning
+--L.eventLogWarningCaptured = "captured"
+--L.eventLogWarningBlocked = "blocked"
+--L.eventLogWarningDefault = "default"
+
+-----------------------------------------------------------------------
 -- Keystones.lua
 --
 
