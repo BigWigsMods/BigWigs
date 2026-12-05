@@ -34,11 +34,8 @@ mod:SetPrivateAuraSounds({
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
-
 local function getBarInfoFromKey(key)
-	for _, barInfo in next, activeBars do
+	for _, barInfo in mod:IterateTimelineBars() do
 		if barInfo.key == key then
 			return barInfo
 		end
@@ -50,8 +47,7 @@ local function updateBar(key, callback, duration)
 	local oldBarInfo = getBarInfoFromKey(key)
 	if oldBarInfo then
 		local oldDuration = type(oldBarInfo.duration) == "table" and oldBarInfo.duration[2] or oldBarInfo.duration
-		mod:StopBar(oldBarInfo.msg)
-		activeBars[oldBarInfo.eventID] = nil
+		mod:StopTimelineBar(oldBarInfo.eventID) -- Stops the bar without running its callbacks
 
 		barInfo = oldBarInfo
 		barInfo.duration = {duration, oldDuration}
@@ -177,23 +173,14 @@ function mod:GetOptions()
 	}
 end
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersMythic")
-	else
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersOther")
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
 	self:SetStage(1)
 	self:ResetCounts()
 
 	substage = 1
 	devouringCosmosCount = 1
+
+	self:SetTimelineHandler(self:Mythic() and "TimersMythic" or "TimersOther")
 end
 
 function mod:ResetCounts()
@@ -221,19 +208,12 @@ function mod:ResetCounts()
 	cosmicPortalCount = 1
 end
 
-function mod:OnBossDisable()
-	for eventID in next, backupBars do
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
-end
-
 --------------------------------------------------------------------------------
 -- Timeline Event Handlers
 --
 
 local prev = 0
-function mod:TimersMythic(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:TimersMythic(eventInfo)
 	local barInfo
 
 	timelineEventCount = timelineEventCount + 1
@@ -477,26 +457,12 @@ function mod:TimersMythic(_, eventInfo)
 	end
 
 	if barInfo then
-		barInfo.eventID = eventInfo.id
-		barInfo.duration = barInfo.duration or eventInfo.duration
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
-		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
+		barInfo.duration = barInfo.duration or eventInfo.duration -- updateBar reads it to extend the bar
 	end
+	return barInfo
 end
 
-function mod:TimersOther(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:TimersOther(eventInfo)
 	local barInfo
 
 	timelineEventCount = timelineEventCount + 1
@@ -685,54 +651,9 @@ function mod:TimersOther(_, eventInfo)
 	end
 
 	if barInfo then
-		barInfo.eventID = eventInfo.id
-		barInfo.duration = barInfo.duration or eventInfo.duration
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
-		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
+		barInfo.duration = barInfo.duration or eventInfo.duration -- updateBar reads it to extend the bar
 	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		if state == 2 or state == 3 then
-			self:StopBar(barInfo.msg)
-			if self:ShouldShowBars() then
-				if state == 2 and barInfo.onFinished then
-					barInfo:onFinished()
-				elseif state == 3 and barInfo.onCanceled then
-					barInfo:onCanceled()
-				end
-			end
-			activeBars[eventID] = nil
-		end
-	elseif backupBars[eventID] then
-		local newState = C_EncounterTimeline.GetEventState(eventID)
-		if newState == 0 then
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif newState == 1 then
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif newState == 2 or newState == 3 then
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	activeBars[eventID] = nil
-	backupBars[eventID] = nil
+	return barInfo
 end
 
 --------------------------------------------------------------------------------

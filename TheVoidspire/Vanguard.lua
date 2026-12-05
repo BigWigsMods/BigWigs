@@ -31,8 +31,6 @@ mod:UseCustomTimers(true)
 --
 
 local pullTime = 0
-local activeBars = {}
-local backupBars = {}
 local durationEventCount = {}
 local timelineEventCount = 0
 local storedTimelineEvents = {}
@@ -140,21 +138,7 @@ function mod:GetOptions()
 	}
 end
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersMythic")
-	elseif self:Heroic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersHeroic")
-	else
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimerOther")
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
 	durationEventCount = {}
 	timelineEventCount = 0
 	storedTimelineEvents = {}
@@ -172,38 +156,36 @@ function mod:OnEncounterStart()
 	tyrsWrathCount = 1
 	sacredShieldCount = 1
 	pullTime = GetTime()
-end
 
-function mod:OnBossDisable()
-	for eventID in next, backupBars do
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		backupBars[eventID] = nil
-	end
+	self:SetTimelineHandler(self:Mythic() and "TimersMythic" or self:Heroic() and "TimersHeroic" or "TimerOther")
 end
 
 --------------------------------------------------------------------------------
 -- Timeline Event Handlers
 --
 
-function mod:StartBackupBar(eventInfo, delayedStart)
-	if not eventInfo then return end -- if we started our own bar this will be nil
-
-	self:ErrorForTimelineEvent(eventInfo)
-	backupBars[eventInfo.id] = true
-	local timer = eventInfo.duration
-	if delayedStart then
-		timer = timer - (GetTime() - eventInfo.timestamp)
+-- Events we can't tell apart yet are matched once an earlier bar finishes, see :OnTimelineStateChanged.
+-- Any still waiting after 0.5s get a backup bar.
+local function storeEvent(self, eventInfo)
+	eventInfo.timestamp = GetTime()
+	table.insert(storedTimelineEvents, eventInfo)
+	if scheduleBackups then
+		self:CancelTimer(scheduleBackups)
+		scheduleBackups = nil
 	end
-	self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), timer, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-	local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-	if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-		self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-	end
+	scheduleBackups = self:ScheduleTimer(function()
+		scheduleBackups = nil
+		if not self:IsWiping() then
+			for _, event in next, storedTimelineEvents do
+				event.duration = event.duration - (GetTime() - event.timestamp)
+				self:HandleTimelineEvent(event)
+			end
+		end
+		table.wipe(storedTimelineEvents)
+	end, 0.5)
 end
 
-function mod:TimersMythic(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersMythic(eventInfo)
 	timelineEventCount = timelineEventCount + 1
 	local duration = eventInfo.duration
 	local durationRounded = self:RoundNumber(duration, 2)
@@ -280,33 +262,18 @@ function mod:TimersMythic(_, eventInfo)
 					barInfo = self:SearingRadiance(eventInfo, true)
 				end
 			else
-				eventInfo.timestamp = GetTime()
-				table.insert(storedTimelineEvents, eventInfo)
-				if scheduleBackups then
-					self:CancelTimer(scheduleBackups)
-					scheduleBackups = nil
-				end
-				scheduleBackups = self:ScheduleTimer(function ()
-					for _, event in next, storedTimelineEvents do
-						if self:ShouldShowBars() and not self:IsWiping() then
-							self:StartBackupBar(event, true)
-						end
-					end
-					table.wipe(storedTimelineEvents)
-				end, 0.5)
-				return
+				storeEvent(self, eventInfo)
+				return false
 			end
 		end
 	end
 	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:StartBackupBar(eventInfo)
+		barInfo.noBar = true -- The helpers start their own bars
 	end
+	return barInfo
 end
 
-function mod:TimersHeroic(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersHeroic(eventInfo)
 	local duration = eventInfo.duration
 	local durationRounded = self:RoundNumber(duration, 0)
 	eventInfo.durationRounded = durationRounded
@@ -343,32 +310,17 @@ function mod:TimersHeroic(_, eventInfo)
 		if durationRounded == 16 and durationEventCount[durationRounded] == 1 then -- this is a judgement which loses track. we re-force it here.
 			barInfo = self:JudgementBlue(eventInfo)
 		else
-			eventInfo.timestamp = GetTime()
-			table.insert(storedTimelineEvents, eventInfo)
-			if scheduleBackups then
-				self:CancelTimer(scheduleBackups)
-				scheduleBackups = nil
-			end
-			scheduleBackups = self:ScheduleTimer(function ()
-				for _, event in next, storedTimelineEvents do
-					if self:ShouldShowBars() and not self:IsWiping() then
-						self:StartBackupBar(event, true)
-					end
-				end
-				table.wipe(storedTimelineEvents)
-			end, 0.5)
-			return
+			storeEvent(self, eventInfo)
+			return false
 		end
 	end
 	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:StartBackupBar(eventInfo)
+		barInfo.noBar = true -- The helpers start their own bars
 	end
+	return barInfo
 end
 
-function mod:TimerOther(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimerOther(eventInfo)
 	local duration = eventInfo.duration
 	local durationRounded = self:RoundNumber(duration, 0)
 	eventInfo.durationRounded = durationRounded
@@ -397,74 +349,29 @@ function mod:TimerOther(_, eventInfo)
 			barInfo = self:AuraOfPeace(eventInfo)
 		end
 	else
-		eventInfo.timestamp = GetTime()
-		table.insert(storedTimelineEvents, eventInfo)
-		if scheduleBackups then
-			self:CancelTimer(scheduleBackups)
-			scheduleBackups = nil
-		end
-		scheduleBackups = self:ScheduleTimer(function ()
-			for _, event in next, storedTimelineEvents do
-				if self:ShouldShowBars() and not self:IsWiping() then
-					self:StartBackupBar(event, true)
-				end
-			end
-			table.wipe(storedTimelineEvents)
-		end, 0.5)
-		return
+		storeEvent(self, eventInfo)
+		return false
 	end
 	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:StartBackupBar(eventInfo)
+		barInfo.noBar = true -- The helpers start their own bars
 	end
+	return barInfo
 end
 
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		local newState = C_EncounterTimeline.GetEventState(eventID)
-		if newState == 2 or newState == 3 then -- Finished or Canceled
-			self:StopBar(barInfo.msg)
-			if newState == 2 then -- Finished
-				if barInfo.onFinished then
-					barInfo.onFinished()
-				end
-				if not barInfo.skipTracking then -- These are started with the intent to not re-start from their Finished states.
-					local storedEventInfo = table.remove(storedTimelineEvents, 1)
-					if storedEventInfo then
-						activeBars[storedEventInfo.id] = barInfo.this(self, storedEventInfo, barInfo.empowered)
-					end
-				end
-			elseif newState == 3 then -- Canceled
-				if barInfo.onCanceled then
-					barInfo.onCanceled()
+function mod:OnTimelineStateChanged(eventId, state)
+	if state ~= 2 then return end -- Enum.EncounterTimelineEventState.Finished
+	for id, barInfo in self:IterateTimelineBars() do
+		if id == eventId then
+			if not barInfo.skipTracking then -- These are started with the intent to not re-start from their Finished states.
+				local storedEventInfo = table.remove(storedTimelineEvents, 1)
+				if storedEventInfo then
+					local nextBarInfo = barInfo.this(self, storedEventInfo, barInfo.empowered)
+					nextBarInfo.noBar = true
+					self:HandleTimelineEvent(storedEventInfo, nextBarInfo)
 				end
 			end
-			activeBars[eventID] = nil
+			return
 		end
-	elseif backupBars[eventID] then
-		local newState = C_EncounterTimeline.GetEventState(eventID)
-		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif newState == 3 then -- Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		elseif newState == 2 then -- Enum.EncounterTimelineEventState.Finished
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		activeBars[eventID] = nil
-	elseif backupBars[eventID] then
-		backupBars[eventID] = nil
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
 	end
 end
 
@@ -733,9 +640,10 @@ function mod:AuraOfPeace(eventInfo)
 	end
 	auraPeaceCount = auraPeaceCount + 1
 	local tyrsCD = eventInfo.duration + 5  -- always 5 seconds after Aura of Peace
+	local tyrsInfo
 	if not self:Mythic() then
 		-- Tyr's Wrath is bugged and missing an event/timers, start it here for now.
-		activeBars[-eventInfo.id] = self:TyrsWrath({
+		tyrsInfo = self:TyrsWrath({
 			duration = tyrsCD,
 		})
 	end
@@ -747,9 +655,7 @@ function mod:AuraOfPeace(eventInfo)
 					-- as this cast can be delayed, update the remaining time and cancel it in 5s
 					self:CDBar(1248710, {5, tyrsCD}, CL.count:format(self:GetRename(1248710, 2), tyrsWrathCount - 1))
 				end
-				self:ScheduleTimer(function()
-					self:ENCOUNTER_TIMELINE_EVENT_REMOVED(nil, -eventInfo.id)
-				end, 0.5)
+				self:ScheduleTimer("StopBar", 0.5, tyrsInfo.msg)
 			end
 			if self:ShouldShowBars() then
 				self:Message(1248451, "cyan", barText)
@@ -760,7 +666,7 @@ function mod:AuraOfPeace(eventInfo)
 		onCanceled = function()
 			if not self:Mythic() then
 				-- if the event is canceled, remove the linked Tyr's Wrath timer
-				self:ENCOUNTER_TIMELINE_EVENT_REMOVED(nil, -eventInfo.id)
+				self:StopBar(tyrsInfo.msg)
 			end
 		end,
 		this = self.AuraOfPeace
