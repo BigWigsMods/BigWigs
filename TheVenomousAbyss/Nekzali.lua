@@ -258,11 +258,11 @@ function mod:Timeline(eventInfo)
 	if barInfo and barInfo.gapTimer then
 		-- Start the next bar when this one finishes
 		local onFinished = barInfo.onFinished
-		barInfo.onFinished = function(info, eventID, ...)
+		barInfo.onFinished = function(_, eventID, ...)
 			-- reuse the eventID to set the spell indicator for the next bar
-			self:Bar(info.key, info.gapTimer, CL.count:format(self:GetRename(info.key, info.renamePosition), spellCount[info.key]), nil, eventID)
+			self:Bar(barInfo.key, barInfo.gapTimer, CL.count:format(self:GetRename(barInfo.key, barInfo.renamePosition), spellCount[barInfo.key]), nil, eventID)
 			if onFinished then
-				return onFinished(info, eventID, ...)
+				return onFinished(barInfo, eventID, ...)
 			end
 		end
 	end
