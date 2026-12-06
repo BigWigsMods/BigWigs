@@ -18,7 +18,7 @@
 ## Notes-esMX: BigWigs The Unbinding of Kith'ix Modules
 ## Notes-frFR: BigWigs The Unbinding of Kith'ix Modules
 ## Notes-itIT: BigWigs The Unbinding of Kith'ix Modules
-## Notes-koKR: BigWigs The Unbinding of Kith'ix Modules
+## Notes-koKR: BigWigs 키식스 해방 모듈
 ## Notes-ptBR: BigWigs The Unbinding of Kith'ix Modules
 ## Notes-ruRU: BigWigs The Unbinding of Kith'ix Modules
 ## Notes-zhCN: BigWigs 基希克斯破封模块
