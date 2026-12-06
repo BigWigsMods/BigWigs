@@ -495,25 +495,25 @@ do
 
 
 		--[[ LittleWigs: Classic ]]--
-		[33] = not (public.isVanilla or public.isTBC or public.isWrath) and lw_cata or nil, -- Shadowfang Keep
-		--[34] = lw_c, -- The Stockade
-		[36] = (public.isVanilla or public.isTBC or public.isWrath) and lw_c or lw_cata, -- Deadmines
-		--[43] = lw_c, -- Wailing Caverns
-		--[47] = lw_c, -- Razorfen Kraul
-		--[48] = lw_c, -- Blackfathom Deeps
-		--[70] = lw_c, -- Uldaman
-		--[90] = lw_c, -- Gnomeregan
-		--[109] = lw_c, -- Sunken Temple
-		--[129] = lw_c, -- Razorfen Downs
-		--[189] = lw_c, -- Scarlet Monastery
-		[209] = lw_c, -- Zul'Farrak
-		[229] = lw_c, -- Blackrock Spire
-		--[230] = lw_c, -- Blackrock Depths
-		--[289] = lw_c, -- Scholomance
-		[329] = lw_c, -- Stratholme
-		--[349] = lw_c, -- Maraudon
-		--[389] = lw_c, -- Ragefire Chasm
-		[429] = lw_c, -- Dire Maul
+		[33] = not (public.isForever or public.isVanilla or public.isTBC or public.isWrath) and lw_cata or nil, -- Shadowfang Keep
+		--[34] = public.isForever and lw_forever or lw_c, -- The Stockade
+		[36] = (public.isVanilla or public.isTBC or public.isWrath) and lw_c or public.isForever and lw_forever or lw_cata, -- Deadmines
+		--[43] = public.isForever and lw_forever or lw_c, -- Wailing Caverns
+		--[47] = public.isForever and lw_forever or lw_c, -- Razorfen Kraul
+		--[48] = public.isForever and lw_forever or lw_c, -- Blackfathom Deeps
+		--[70] = public.isForever and lw_forever or lw_c, -- Uldaman
+		--[90] = public.isForever and lw_forever or lw_c, -- Gnomeregan
+		--[109] = public.isForever and lw_forever or lw_c, -- Sunken Temple
+		--[129] = public.isForever and lw_forever or lw_c, -- Razorfen Downs
+		--[189] = public.isForever and lw_forever or lw_c, -- Scarlet Monastery
+		[209] = public.isForever and lw_forever or lw_c, -- Zul'Farrak
+		[229] = public.isForever and lw_forever or lw_c, -- Blackrock Spire
+		--[230] = public.isForever and lw_forever or lw_c, -- Blackrock Depths
+		--[289] = public.isForever and lw_forever or lw_c, -- Scholomance
+		[329] = public.isForever and lw_forever or lw_c, -- Stratholme
+		--[349] = public.isForever and lw_forever or lw_c, -- Maraudon
+		--[389] = public.isForever and lw_forever or lw_c, -- Ragefire Chasm
+		[429] = public.isForever and lw_forever or lw_c, -- Dire Maul
 		[2784] = public.isSeasonOfDiscovery and lw_c or nil, -- Demon Fall Canyon [Classic Season of Discovery Only]
 		[2875] = public.isSeasonOfDiscovery and lw_c or nil, -- Karazhan Crypts [Classic Season of Discovery Only]
 		--[[ LittleWigs: The Burning Crusade ]]--
