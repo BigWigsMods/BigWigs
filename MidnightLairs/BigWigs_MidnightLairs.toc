@@ -7,7 +7,7 @@
 ## Title-esMX: BigWigs [|cffeda55fMidnight Lair Bosses|r]
 ## Title-frFR: BigWigs [|cffeda55fMidnight Lair Bosses|r]
 ## Title-itIT: BigWigs [|cffeda55fMidnight Lair Bosses|r]
-## Title-koKR: BigWigs [|cffeda55fMidnight Lair Bosses|r]
+## Title-koKR: BigWigs [|cffeda55f한밤 희귀 보스|r]
 ## Title-ptBR: BigWigs [|cffeda55fMidnight Lair Bosses|r]
 ## Title-ruRU: BigWigs [|cffeda55fMidnight Lair Bosses|r]
 ## Title-zhCN: BigWigs [|cffeda55f潮缚石窟|r]
