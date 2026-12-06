@@ -257,7 +257,7 @@ L.debuffPossibleAfterCastNote = "Este perjuicio se te puede aplicar tras el lanz
 L.debuffTankAfterCastNote = "Este perjuicio afectará al tanque tras el lanzamiento de |cFFFFFFFF%s|r" -- This debuff will apply to the tank after the SPELL_NAME cast
 L.debuffGroupAfterCastNote = "Este perjuicio afectará al grupo entero tras el lanzamiento de |cFFFFFFFF%s|r" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "Este perjuicio se te aplicará si pisas a propósito cualquier |cFFFFFFFF%s|r" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
-L.debuffHitByCastNote = "Este perjuicio se te aplicará si eres golpeado por el lanzamiento |cFFFFFFFF%s|r" -- This debuff will apply to you if you are hit by the the SPELL_NAME cast
+L.debuffHitByCastNote = "Este perjuicio se te aplicará si eres golpeado por el lanzamiento |cFFFFFFFF%s|r" -- This debuff will apply to you if you are hit by the SPELL_NAME cast
 L.debuffAddsCast = "Este perjuicio te lo aplica |cFFFFFFFF%s|r" -- This debuff is applied to you by NPC_NAME
 L.debuffPickupNote = "Este perjuicio se te aplicará si coges el objeto |cFFFFFFFF%s|r" -- This debuff will apply to you if you pick up the OBJECT_NAME
 

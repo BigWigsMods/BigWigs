@@ -257,7 +257,7 @@ L.debuffPossibleAfterCastNote = "Этот дебафф может быть пр�
 L.debuffTankAfterCastNote = "Этот дебафф будет применен к танку после каста: |cFFFFFFFF%s|r" -- This debuff will apply to the tank after the SPELL_NAME cast
 L.debuffGroupAfterCastNote = "Этот дебафф будет применен ко всей группе после каста: |cFFFFFFFF%s|r" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "Дебафф наложится на тебя, если ты специально зайдешь в: |cFFFFFFFF%s|r" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
-L.debuffHitByCastNote = "Дебафф наложится на тебя, если ты поймаешь каст: |cFFFFFFFF%s|r" -- This debuff will apply to you if you are hit by the the SPELL_NAME cast
+L.debuffHitByCastNote = "Дебафф наложится на тебя, если ты поймаешь каст: |cFFFFFFFF%s|r" -- This debuff will apply to you if you are hit by the SPELL_NAME cast
 L.debuffAddsCast = "Дебафф на тебе от: |cFFFFFFFF%s|r" -- This debuff is applied to you by NPC_NAME
 L.debuffPickupNote = "Этот дебафф будет наложен на тебя если ты подобрал |cFFFFFFFF%s|r" -- This debuff will apply to you if you pick up the OBJECT_NAME
 

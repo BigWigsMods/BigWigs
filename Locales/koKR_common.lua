@@ -257,7 +257,7 @@ L.debuffPossibleAfterCastNote = "이 디버프는 |cFFFFFFFF%s|r 시전 후 당�
 L.debuffTankAfterCastNote = "|cFFFFFFFF%s|r 시전 후 이 디버프가 탱커에게 적용" -- This debuff will apply to the tank after the SPELL_NAME cast
 L.debuffGroupAfterCastNote = "|cFFFFFFFF%s|r 시전 후 파티 전체에 이 디버프가 적용" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "|cFFFFFFFF%s|r 범위 안으로 의도적으로 걸어 들어갈 때 이 디버프가 적용됨" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
-L.debuffHitByCastNote = "|cFFFFFFFF%s|r 주문 시전에 맞으면 이 디버프가 적용됩니다" -- This debuff will apply to you if you are hit by the the SPELL_NAME cast
+L.debuffHitByCastNote = "|cFFFFFFFF%s|r 주문 시전에 맞으면 이 디버프가 적용됩니다" -- This debuff will apply to you if you are hit by the SPELL_NAME cast
 L.debuffAddsCast = "이 디버프는 |cFFFFFFFF%s|r 의해 적용됨" -- This debuff is applied to you by NPC_NAME
 L.debuffPickupNote = "|cFFFFFFFF%s|r” 주우면 이 디버프가 적용됨" -- This debuff will apply to you if you pick up the OBJECT_NAME
 

@@ -257,7 +257,7 @@ L.debuffPossibleAfterCastNote = "|cFFFFFFFF%s|r施放後可能受到的減益效
 L.debuffTankAfterCastNote = "|cFFFFFFFF%s|r施放後，坦克會受到的減益效果" -- This debuff will apply to the tank after the SPELL_NAME cast
 L.debuffGroupAfterCastNote = "|cFFFFFFFF%s|r施放後，全團會受到的減益效果" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "踩到|cFFFFFFFF%s|r會受到的減益效果" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
-L.debuffHitByCastNote = "|cFFFFFFFF%s|r命中後，受到的減益效果" -- This debuff will apply to you if you are hit by the the SPELL_NAME cast
+L.debuffHitByCastNote = "|cFFFFFFFF%s|r命中後，受到的減益效果" -- This debuff will apply to you if you are hit by the SPELL_NAME cast
 L.debuffAddsCast = "|cFFFFFFFF%s|r對你施加的減益效果" -- This debuff is applied to you by NPC_NAME
 L.debuffPickupNote = "拾取|cFFFFFFFF%s|r後獲得的減益效果" -- This debuff will apply to you if you pick up the OBJECT_NAME
 

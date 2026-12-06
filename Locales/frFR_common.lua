@@ -258,7 +258,7 @@ L.debuffPossibleAfterCastNote = "Cet affaiblissement peut s'appliquer à vous ap
 L.debuffTankAfterCastNote = "Cet affaiblissement s'appliquera au tank après l'incantation de |cFFFFFFFF%s|r" -- This debuff will apply to the tank after the SPELL_NAME cast
 L.debuffGroupAfterCastNote = "cet affaiblissement s'appliquera à tout le groupe après l'incantation de |cFFFFFFFF%s|r" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "Cet affaiblissement vous sera appliqué si vous marchez dans le sort |cFFFFFFFF%s|r" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
-L.debuffHitByCastNote = "cet affaiblissement s'appliquera à vous si vous êtes ciblé par l'incantation de |cFFFFFFFF%s|r" -- This debuff will apply to you if you are hit by the the SPELL_NAME cast
+L.debuffHitByCastNote = "cet affaiblissement s'appliquera à vous si vous êtes ciblé par l'incantation de |cFFFFFFFF%s|r" -- This debuff will apply to you if you are hit by the SPELL_NAME cast
 L.debuffAddsCast = "Cet affaiblissement vous sera appliqué par |cFFFFFFFF%s|r" -- This debuff is applied to you by NPC_NAME
 L.debuffPickupNote = "Cet affaiblissement s'appliquera à vous si vous ramassez |cFFFFFFFF%s|r" -- This debuff will apply to you if you pick up the OBJECT_NAME
 
