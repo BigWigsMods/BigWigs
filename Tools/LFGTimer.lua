@@ -58,7 +58,8 @@ do
 	timerBar.text:SetPoint("CENTER", timerBar, "CENTER")
 	timerBar.text:SetJustifyH("LEFT")
 	timerBar.text:SetWordWrap(false)
-	timerBar.text:SetWidth(timerBar.text:GetUnboundedStringWidthForText("BigWigs: 40.0") + 4)
+	local bigWigsIcon = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t"
+	timerBar.text:SetWidth(timerBar.text:GetUnboundedStringWidthForText(bigWigsIcon .. "40.0") + 4)
 
 	local durationObject = C_DurationUtil.CreateDuration()
 	local durationBinding = C_DurationUtil.CreateDurationTextBinding()
@@ -66,13 +67,13 @@ do
 	timerBar:SetTimerDuration(durationObject, 0, 1)
 	local formatter = C_StringUtil.CreateNumericRuleFormatter()
 	formatter:SetBreakpoints({
-		{ threshold = 0, format = "BigWigs: %.1f" },
+		{ threshold = 0, format = bigWigsIcon .. "%.1f" },
 	})
 	durationBinding:SetFormatter(formatter)
 	durationBinding:SetFontString(timerBar.text)
 	durationBinding:SetDuration(durationObject)
-	durationBinding:SetExpiredText("BigWigs: 0.0")
-	durationBinding:SetZeroDurationText("BigWigs: 0.0")
+	durationBinding:SetExpiredText(bigWigsIcon .. "0.0")
+	durationBinding:SetZeroDurationText(bigWigsIcon .. "0.0")
 	durationBinding:SetEnabled(false)
 
 	local frameCreated
