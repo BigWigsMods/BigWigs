@@ -18,7 +18,7 @@
 ## Notes-esMX: BigWigs The Worldcore Modules
 ## Notes-frFR: BigWigs The Worldcore Modules
 ## Notes-itIT: BigWigs The Worldcore Modules
-## Notes-koKR: BigWigs The Worldcore Modules
+## Notes-koKR: BigWigs 세계핵 모듈
 ## Notes-ptBR: BigWigs The Worldcore Modules
 ## Notes-ruRU: BigWigs The Worldcore Modules
 ## Notes-zhCN: BigWigs 世界之核模块
