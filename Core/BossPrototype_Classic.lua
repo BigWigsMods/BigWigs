@@ -317,6 +317,23 @@ do
 end
 
 do
+	local enabledOnInstanceEntryModuleList = {}
+	--- Mark this module as being a module that enables when entering the instance
+	-- @bool shouldEnable
+	function boss:SetEnabledOnInstanceEntry(shouldEnable)
+		if shouldEnable then
+			enabledOnInstanceEntryModuleList[self] = true
+		end
+	end
+
+	--- Check if this module should be enabled when entering the instance
+	-- @return boolean
+	function boss:IsEnabledOnInstanceEntry()
+		return enabledOnInstanceEntryModuleList[self] or false
+	end
+end
+
+do
 	local worldModuleList = {}
 	--- Mark this module as being a module for world bosses
 	-- @bool isWorldModule If true, this module is marked as a world module

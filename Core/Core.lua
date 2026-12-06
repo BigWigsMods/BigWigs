@@ -333,8 +333,8 @@ do
 			if loader.isModern then -- We cannot use NPC scanning in modern clients, so enable trash modules on zone in
 				for _, module in next, bosses do
 					if module:IsZoneID(instanceID) then
-						-- Enable trash modules for the current zone
-						if module:IsTrashModule() then
+						-- Enable modules for the current zone
+						if module:IsTrashModule() or module:IsEnabledOnInstanceEntry() then
 							module:Enable()
 						end
 					end
@@ -700,8 +700,8 @@ do
 				-- Since we need to run this same code on core enabled, we don't need to run it here unless the code is already enabled
 				if coreEnabled and module:Retail() then
 					if module:IsZoneID(currentInstanceID) then
-						-- Automatically enable trash modules if we're in the relevant zone at module registration
-						if module:IsTrashModule() then
+						-- Automatically enable modules if we're in the relevant zone at module registration
+						if module:IsTrashModule() or module:IsEnabledOnInstanceEntry() then
 							module:Enable()
 						end
 					end
