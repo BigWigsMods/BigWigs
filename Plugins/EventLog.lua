@@ -1,13 +1,9 @@
-local L, BigWigsLoader, BigWigsAPI, addonTable
-do
-	local _, tbl = ...
-	BigWigsAPI = tbl.API
-	L = BigWigsAPI:GetLocale("BigWigs")
-	BigWigsLoader = tbl.loaderPublic
-	addonTable = tbl
-end
+--------------------------------------------------------------------------------
+-- Module Declaration
+--
 
-if not BigWigsLoader.isRetail then return end -- Encounter timeline events only exist on retail
+local plugin, L = BigWigs:NewPlugin("EventLog") -- Retail only, encounter timeline events only exist there
+if not plugin then return end
 
 --------------------------------------------------------------------------------
 -- Locals
@@ -19,7 +15,7 @@ local next, type = next, type
 local issecretvalue = issecretvalue or function() return false end -- XXX 12.0 compat
 local GetEventState = C_EncounterTimeline.GetEventState
 
-local db
+local db -- plugin.db, set once the plugin is registered
 -- The log being written to right now, the module that owns it, and its timeline
 -- events indexed by event id so that entries can be filled in out of order.
 local currentLog, currentModule, currentEntries = nil, nil, nil
@@ -45,15 +41,14 @@ local replacementMessage, lastMessage, lastMessageTime = nil, nil, 0
 -- Saved Settings
 --
 
-local defaults = {
+plugin.defaultDB = {
 	disabled = false,
 	saveToDisk = true,
 	keepKillsOnly = false, -- Drop a pull when it ends in anything but a kill
 	keepUnmatchedOnly = false, -- Drop a pull when every timeline event was accounted for
 	logsPerEncounter = 10,
 }
-
-db = BigWigsLoader.db:RegisterNamespace("EventLog", {profile = defaults})
+local defaults = plugin.defaultDB
 
 local function UpdateProfile()
 	for k, v in next, db.profile do
@@ -531,33 +526,40 @@ end
 -- Initialization
 --
 
-do
-	local loginFrame = CreateFrame("Frame")
-	loginFrame:SetScript("OnEvent", function(self, event)
-		self:UnregisterEvent(event)
-		self:SetScript("OnEvent", nil)
+function plugin:OnRegister()
+	db = self.db
+	if type(BigWigsEventLogDB) ~= "table" then
+		BigWigsEventLogDB = {}
+	end
+	if type(BigWigsEventLogDB.logs) ~= "table" then
+		BigWigsEventLogDB.logs = {}
+	end
+	UpdateProfile()
+end
 
-		if type(BigWigsEventLogDB) ~= "table" then
-			BigWigsEventLogDB = {}
-		end
-		if type(BigWigsEventLogDB.logs) ~= "table" then
-			BigWigsEventLogDB.logs = {}
-		end
+function plugin:OnPluginEnable()
+	self:RegisterMessage("BigWigs_ProfileUpdate", UpdateProfile)
+	self:RegisterMessage("BigWigs_OnBossEngage", StartLog)
+	self:RegisterMessage("BigWigs_OnBossEngageMidEncounter", StartLog)
+	self:RegisterMessage("BigWigs_OnBossWin", EndLog)
+	self:RegisterMessage("BigWigs_OnBossWipe", EndLog)
+	self:RegisterMessage("BigWigs_OnBossDisable", EndLog)
+	self:RegisterMessage("BigWigs_TimelineEventInfo", RecordMatch)
+	self:RegisterMessage("BigWigs_TimelineEventUnmatched", RecordUnmatched)
+	self:RegisterMessage("BigWigs_Message", RecordMessage)
+	self:RegisterMessage("BigWigs_BlockBlizzMessages", BlockBlizzMessages)
+	self:RegisterMessage("BigWigs_AllowBlizzMessages", AllowBlizzMessages)
+	UpdateProfile()
+end
 
-		UpdateProfile()
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_ProfileUpdate", UpdateProfile)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_OnBossEngage", StartLog)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_OnBossEngageMidEncounter", StartLog)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_OnBossWin", EndLog)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_OnBossWipe", EndLog)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_OnBossDisable", EndLog)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_TimelineEventInfo", RecordMatch)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_TimelineEventUnmatched", RecordUnmatched)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_Message", RecordMessage)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_BlockBlizzMessages", BlockBlizzMessages)
-		BigWigsLoader.RegisterMessage(loginFrame, "BigWigs_AllowBlizzMessages", AllowBlizzMessages)
-	end)
-	loginFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+-- Boss modules are disabled before the plugins, so a pull still being recorded has
+-- normally been closed as "ended" by now. This covers anything that slipped through.
+-- This session's logs are kept, they stay viewable until a reload.
+function plugin:OnPluginDisable()
+	if currentLog then
+		StopLog("ended")
+	end
+	AllowBlizzMessages()
 end
 
 --------------------------------------------------------------------------------
@@ -1384,11 +1386,8 @@ BigWigsAPI.RegisterSlashCommand("/bwlog", function()
 	ShowViewer()
 end)
 
--- Kept in the addon table rather than the public API, this is internal wiring and not
--- something other addons should build on.
-addonTable.eventLog = {
-	GetLogs = GetLogs,
-	GetEncounters = GetEncounters,
-	GetCurrentLog = GetCurrentLog,
-	GetCopyText = BuildCopyText,
-}
+-- Internal wiring for the rest of BigWigs, not something other addons should build on.
+plugin.GetLogs = GetLogs
+plugin.GetEncounters = GetEncounters
+plugin.GetCurrentLog = GetCurrentLog
+plugin.GetCopyText = BuildCopyText

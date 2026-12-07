@@ -67,7 +67,6 @@ Tools\AutoInvite.lua
 Tools\LFGTimer.lua [AllowLoadGameType standard, wrath, cata, mists]
 Tools\AutoRole.lua [AllowLoadGameType mainline, cata, mists]
 Tools\AuraSounds.lua [AllowLoadGameType mainline]
-Tools\EventLog.lua [AllowLoadGameType mainline]
 
 #@do-not-package@
 Core\Constants.lua
@@ -97,6 +96,7 @@ Plugins\Wipe.lua
 Plugins\BattleRes.lua [AllowLoadGameType standard, mists]
 Plugins\Timeline.lua [AllowLoadGameType standard]
 Plugins\Auras.lua [AllowLoadGameType mainline]
+Plugins\EventLog.lua [AllowLoadGameType mainline]
 Options\Sharing.lua
 Options\InstanceSharing.lua
 Options\Options.lua
