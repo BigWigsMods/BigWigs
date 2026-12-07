@@ -2008,7 +2008,7 @@ do
 				loadAndEnableCore()
 			end
 			loadZone(instanceID)
-			if not public.isRetail then -- Not retail, register target events in instances
+			if public.isClassic then -- Not retail/forever, register target events in instances
 				RegisterUnitTargetEvents()
 			elseif areEventsRegistered then -- Retail, make sure events weren't left registered as we enter the instance
 				UnregisterUnitTargetEvents()
