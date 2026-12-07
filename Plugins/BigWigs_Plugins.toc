@@ -28,7 +28,7 @@
 ## LoadOnDemand: 1
 ## Dependencies: BigWigs, BigWigs_Core
 ## X-BigWigs-LoadOn-CoreEnabled: 1
-## X-BigWigs-LoadOn-Slash: /proximity, /range, /localbar, /raidbar, /pull, /break
+## X-BigWigs-LoadOn-Slash: /proximity, /range, /localbar, /raidbar, /pull, /break, /bwlog
 
 ## X-Category: Raid
 
@@ -58,3 +58,4 @@ Wipe.lua
 BattleRes.lua [AllowLoadGameType standard, mists]
 Timeline.lua [AllowLoadGameType standard]
 Auras.lua [AllowLoadGameType mainline]
+EventLog.lua [AllowLoadGameType mainline]
