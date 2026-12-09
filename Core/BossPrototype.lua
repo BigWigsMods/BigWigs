@@ -2416,7 +2416,11 @@ do
 		[208] = "Delves",
 		[220] = "Story",
 		[233] = "Mythic Flex",
-		[250] = "World"
+		[250] = "World",
+		[242] = "Forever", -- 20 Player (RaidClassic20Normal)
+		[243] = "Forever", -- 10 Player (RaidClassic10Normal)
+		[255] = "Forever", -- 20 Player (FallbackDifficultyID 242)
+		[256] = "Forever", -- 10 Player (FallbackDifficultyID 243)
 	}
 	--- Get the current instance difficulty name in English.
 	-- @return difficulty id

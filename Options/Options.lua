@@ -44,7 +44,7 @@ local showToggleOptions, getAdvancedToggleOption = nil, nil
 local toggleOptionsStatusTable, lastOptionsTab = {}, nil
 local lastTabSelected, lastTreeGroupSelected, lastBossModuleGroup = nil, nil, nil
 
-local C_EncounterJournal_GetSectionInfo = loader.isClassic and function(key)
+local C_EncounterJournal_GetSectionInfo = not loader.isRetail and function(key)
 	local info = (loader.isCata or loader.isMists) and C_EncounterJournal.GetSectionInfo(key)
 	if info then
 		-- Cataclysm only has section info for Cataclysm content, return it if found
@@ -1623,7 +1623,7 @@ do
 					-- Headers
 					local displayOrder = {
 						"story", "timewalk", "LFR", "LFR_timerun", "world", "normal", "normal_timerun", "heroic", "heroic_timerun", "mythic", "mythic_timerun", "mythic_flex",
-						"N10", "N25", "H10", "H25",
+						"N10", "N20", "N25", "H10", "H25",
 						"SOD", "level1", "level2", "level3", "hardcore",
 						"solotier8", "solotier11",
 					}
@@ -1909,7 +1909,7 @@ local function onZoneShow(treeWidget, instanceIdOrMapId)
 		for i = 1, #zoneSort do
 			local name = zoneSort[i]
 			local m = BigWigs:GetBossModule(name, true)
-			if m and m:IsEnabled() and m:GetJournalID() then
+			if m and m:IsEnabled() and (m:GetJournalID() or m:GetAllowWin()) then
 				index = i
 				break
 			end

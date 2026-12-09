@@ -107,7 +107,7 @@ end
 local exportFrame = nil
 local L = BigWigsAPI:GetLocale("BigWigs")
 local instanceExportPrefix = "BWIS1"
-local isRetail = BigWigsLoader.isRetail
+local isModern = BigWigsLoader.isModern
 
 -- String/Data storage
 local lastImportData, lastExportData = nil, nil
@@ -118,7 +118,7 @@ local defaultSettings = {
 	doRenames = true,
 	doSounds = true,
 	doColors = true,
-	doAuras = isRetail and true or false,
+	doAuras = isModern and true or false,
 }
 
 local exportSettings = CopyTable(defaultSettings)
@@ -188,7 +188,7 @@ local function getImportSettings(widget)
 				desc = L.sharing_auras_desc,
 				order = 31,
 				width = 1,
-				hidden = not isRetail,
+				hidden = not isModern,
 				disabled = function() return not lastImportData or not lastImportData.includeAuras end,
 			},
 			separator2 = {
@@ -295,7 +295,7 @@ local function getExportSettings()
 				desc = L.sharing_export_auras_desc,
 				order = 31,
 				width = 1,
-				hidden = not isRetail,
+				hidden = not isModern,
 			},
 			separator2 = {
 				type = "description",

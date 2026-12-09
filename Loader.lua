@@ -15,6 +15,7 @@ local strfind = string.find
 local BIGWIGS_VERSION = 429
 local CONTENT_PACK_VERSIONS = {
 	["LittleWigs"] = {12, 1, 26},
+	["BigWigs_Forever"] = {12, 1, 0},
 	["BigWigs_Classic"] = {12, 1, 3},
 	["BigWigs_BurningCrusade"] = {12, 1, 12},
 	["BigWigs_WrathOfTheLichKing"] = {12, 1, 1},
@@ -396,10 +397,13 @@ do
 
 	public.zoneTbl = {
 		[533] = (public.isVanilla or public.isTBC) and c or wotlk, -- Naxxramas
-		[249] = (public.isVanilla or public.isTBC) and c or wotlk, -- Onyxia's Lair
+		[249] = (public.isVanilla or public.isTBC) and c or public.isForever and forever or wotlk, -- Onyxia's Lair
 		[568] = (public.isTBC or public.isWrath) and bc or lw_cata, -- Zul'Aman
 		[-947] = public.isRetail and bfa or (public.isVanilla and not public.isSeasonOfDiscovery and c) or nil, -- Azeroth (Fake Menu)
 
+		--[[ BigWigs: Forever ]]--
+		[2981] = public.isForever and forever or nil, -- Hyjal Summit
+		[3052] = public.isForever and forever or nil, -- The Barrow Deeps
 		--[[ BigWigs: Classic ]]--
 		[48] = public.isSeasonOfDiscovery and c or nil, -- Blackfathom Deeps [Classic Season of Discovery Only]
 		[90] = public.isSeasonOfDiscovery and c or nil, -- Gnomeregan [Classic Season of Discovery Only]
@@ -760,7 +764,7 @@ local Popup
 do
 	local popupDelay = {}
 	local isShowingPopup = false
-	Popup = public.isRetail and function(msg, focus, height)
+	Popup = public.isModern and function(msg, focus, height)
 		local frame = CreateFrame("Frame", nil, UIParent, focus and "PortraitFrameTexturedBaseTemplate" or "PortraitFrameFlatBaseTemplate")
 		frame:SetFrameStrata("DIALOG")
 		frame:SetFrameLevel(300)
@@ -1558,7 +1562,7 @@ do
 		end
 	end
 
-	if printMissingExpansionAddon and public.isClassic then
+	if printMissingExpansionAddon and not public.isRetail then
 		delayedMessages[#delayedMessages+1] = L.missingAddOnRaidWarning:format(public.currentExpansion.name)
 		Popup(L.missingAddOnPopup:format(public.currentExpansion.name), true)
 	else
@@ -1981,11 +1985,16 @@ do
 		[2177] = cap, -- Arathi Basin (Players vs AI Brawl)
 		[529] = cap, -- Arathi Basin (Classic)
 		[1191] = cap, -- Ashran
+		[2997] = cap, -- Darkspear Islands
+		[2656] = cap, -- Deephaul Ravine
 		[2245] = cap, -- Deepwind Gorge
+		[1105] = cap, -- Deepwind Gorge (Classic / Deepwind Dunk Brawl)
 		[566] = cap, -- Eye of the Storm
 		[968] = cap, -- Eye of the Storm (Rated BG)
 		[761] = cap, -- Gilneas
 		[628] = cap, -- Isle of Conquest
+		[2799] = cap, -- Slayer's Rise
+		[998] = cap, -- Temple of Kotmogu
 		[726] = cap, -- Twin Peaks
 		[2106] = cap, -- Warsong Gulch
 		[489] = cap, -- Warsong Gulch (Classic)
