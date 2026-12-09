@@ -14,7 +14,7 @@ local strfind = string.find
 
 local BIGWIGS_VERSION = 430
 local CONTENT_PACK_VERSIONS = {
-	["LittleWigs"] = {12, 1, 26},
+	["LittleWigs"] = {12, 1, 30},
 	["BigWigs_Forever"] = {12, 1, 0},
 	["BigWigs_Classic"] = {12, 1, 3},
 	["BigWigs_BurningCrusade"] = {12, 1, 12},
