@@ -54,12 +54,9 @@ do
 	border:SetSize(256, 64)
 	border:SetPoint("TOP", timerBar, 0, 28)
 
-	timerBar.text = timerBar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	timerBar.text:SetPoint("CENTER", timerBar, "CENTER")
-	timerBar.text:SetJustifyH("LEFT")
-	timerBar.text:SetWordWrap(false)
 	local bigWigsIcon = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t"
-	timerBar.text:SetWidth(timerBar.text:GetUnboundedStringWidthForText(bigWigsIcon .. "40.0") + 4)
+	timerBar.text = timerBar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	timerBar.text:SetJustifyH("LEFT")
 
 	local durationObject = C_DurationUtil.CreateDuration()
 	local durationBinding = C_DurationUtil.CreateDurationTextBinding()
@@ -91,6 +88,8 @@ do
 			if LFGDungeonReadyPopup:IsShown() then
 				if not frameCreated then
 					frameCreated = true
+					local halfWidth = self.text:GetUnboundedStringWidthForText(bigWigsIcon .. "40.0") / 2
+					self.text:SetPoint("LEFT", self, "CENTER", -halfWidth, 0)
 					LoaderPublic:SendMessage("BigWigs_FrameCreated", self, "QueueTimer")
 				end
 
