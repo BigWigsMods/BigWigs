@@ -72,7 +72,6 @@ L.addOnLoadFailedWithReason = "BigWigs 無法載入模組 |cFF436EEE%s|r，原�
 L.addOnLoadFailedUnknownError = "BigWigs 在載入模組 |cFF436EEE%s|r 的過程中發生錯誤。請將此問題回報給 BigWigs 開發團隊！"
 L.newFeatures = "BigWigs 新功能："
 L.parentheses = "%s（%s）"
---L.inaccurateTimersWarning = "Timers may be inaccurate."
 
 L.expansionNames = {
 	"艾澤拉斯", -- Classic

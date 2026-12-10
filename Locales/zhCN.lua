@@ -72,7 +72,6 @@ L.addOnLoadFailedWithReason = "BigWigs 未能加载插件 |cFF436EEE%s|r ，原�
 L.addOnLoadFailedUnknownError = "BigWigs 在加载插件 |cFF436EEE%s|r 时遇到了错误。请将此问题反馈给 BigWigs 开发者！"
 L.newFeatures = "BigWigs 新功能："
 L.parentheses = "%s（%s）"
---L.inaccurateTimersWarning = "Timers may be inaccurate."
 
 L.expansionNames = {
 	"经典旧世", -- Classic

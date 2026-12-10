@@ -2002,11 +2002,6 @@ do
 	}
 
 	local warnedThisZone = {}
-	local foreverInaccurateTimerZones = public.isForever and {
-		[249] = true, -- Onyxia's Lair
-		[2981] = true, -- Hyjal Summit
-		[3052] = true, -- The Barrow Deeps
-	}
 	function mod:PLAYER_ENTERING_WORLD() -- Raid bosses
 		local _, instanceType, _, _, _, _, _, instanceID = GetInstanceInfoModified()
 
@@ -2029,11 +2024,6 @@ do
 			end
 			bwFrame:UnregisterEvent("ZONE_CHANGED")
 			bwFrame:UnregisterEvent("ZONE_CHANGED_NEW_AREA")
-
-			if foreverInaccurateTimerZones and foreverInaccurateTimerZones[instanceID] then
-				foreverInaccurateTimerZones[instanceID] = nil
-				Popup(L.inaccurateTimersWarning, true)
-			end
 
 			-- XXX 12.0.5
 			--if public.isRetail and C_ScenarioInfo.GetUnitCriteriaProgressValues and public.currentExpansion.currentSeason[instanceID] and not BW_FEAT_M_PERCENT then

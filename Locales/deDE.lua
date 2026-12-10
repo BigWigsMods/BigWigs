@@ -72,7 +72,6 @@ L.addOnLoadFailedWithReason = "BigWigs konnte das Addon |cFF436EEE%s|r nicht lad
 L.addOnLoadFailedUnknownError = "BigWigs hat einen Fehler beim Laden des Addons |cFF436EEE%s|r verursacht. Bitte den Entwicklern melden!"
 L.newFeatures = "Neue BigWigs Features:"
 L.parentheses = "%s (%s)"
---L.inaccurateTimersWarning = "Timers may be inaccurate."
 
 L.expansionNames = {
 	"Classic", -- Classic
