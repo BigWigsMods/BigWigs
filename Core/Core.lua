@@ -366,21 +366,6 @@ function core:Error(msg, noPrint, isLittleWigs)
 end
 
 -------------------------------------------------------------------------------
--- API
---
-
-do
-	local currentLocale = GetLocale()
-	if currentLocale == "enGB" then currentLocale = "enUS" end
-	function core:NewBossLocale(moduleName, locale)
-		local module = bosses[moduleName]
-		if module and currentLocale == locale then
-			return module:GetLocale()
-		end
-	end
-end
-
--------------------------------------------------------------------------------
 -- Module handling
 --
 
@@ -728,6 +713,17 @@ do
 			return
 		end
 		module.soundOptions = options
+	end
+
+	do
+		local currentLocale = GetLocale()
+		if currentLocale == "enGB" then currentLocale = "enUS" end
+		function core:NewBossLocale(moduleName, locale)
+			local module = bosses[moduleName] or bossesPendingInit[moduleName]
+			if module and currentLocale == locale then
+				return module:GetLocale()
+			end
+		end
 	end
 
 	function core:RegisterPlugin(moduleName)
