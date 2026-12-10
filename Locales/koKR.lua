@@ -72,6 +72,7 @@ L.addOnLoadFailedWithReason = "BigWigs에서 애드온 |cFF436EEE%s|r을 로드�
 L.addOnLoadFailedUnknownError = "BigWigs에서 애드온 |cFF436EEE%s|r을 로드하는 중 오류가 발생했습니다. BigWigs 개발팀에 알려주세요!"
 L.newFeatures = "새로운 BigWigs 기능:"
 L.parentheses = "%s (%s)"
+--L.inaccurateTimersWarning = "Timers may be inaccurate."
 
 L.expansionNames = {
 	"오리지널", -- Classic
