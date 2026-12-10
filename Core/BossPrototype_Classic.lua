@@ -2490,7 +2490,9 @@ do
 		[208] = "Delves",
 		[220] = "Story",
 		[233] = "Mythic Flex",
-		[250] = "World"
+		[250] = "World",
+		[242] = "Normal 20", -- 20 Player (WoW Forever)
+		[243] = "Normal 10", -- 10 Player (WoW Forever)
 	}
 	--- Get the current instance difficulty name in English.
 	-- @return difficulty id

@@ -34,14 +34,10 @@ local difficultyTable = {
 	[220] = "story", -- Story
 	[226] = "SOD", -- 20 Player (Molten Core & ZG - Classic Season of Discovery)
 	[233] = "mythic_flex", -- Mythic (Flexible 15-25 player raids)
+	[242] = "N20", -- 20 Player (Hyjal Summit - WoW Forever)
+	[243] = "N10", -- 10 Player (The Barrow Deeps - WoW Forever)
 	[244] = "titan", -- Raid: 25 Titan-Reforged
 	[250] = "world", -- World (Lair bosses on retail wow)
-
-	-- WoW Forever
-	[242] = "N20", -- 20 Player (RaidClassic20Normal, MinPlayers 20, MaxPlayers 20, FallbackDifficultyID 0)
-	[243] = "N10", -- 10 Player (RaidClassic10Normal, MinPlayers 10, MaxPlayers 10, FallbackDifficultyID 0)
-	[255] = "N20", -- 20 Player (MinPlayers 20, MaxPlayers 20, FallbackDifficultyID 242)
-	[256] = "N10", -- 10 Player (MinPlayers 10, MaxPlayers 10, FallbackDifficultyID 243)
 }
 local GetTime, date = GetTime, BigWigsLoader.date
 local dontPrint = { -- Don't print a warning message for these difficulties
