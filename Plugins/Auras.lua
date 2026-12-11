@@ -58,6 +58,7 @@ end
 do
 	local sharedDefaults = {
 		onlyActiveDuringBosses = false,
+		onlyActiveInRaids = false,
 		width = 64,
 		height = 64,
 		zoom = 0.14,
@@ -1329,6 +1330,14 @@ do
 								width = "full",
 								disabled = IsAnchorDisabled,
 							},
+							onlyActiveInRaids = {
+								type = "toggle",
+								name = L.onlyActiveInRaids,
+								desc = L.onlyActiveInRaidsDesc,
+								order = 4,
+								width = "full",
+								disabled = IsAnchorDisabled,
+							},
 							resetHeader = {
 								type = "header",
 								name = "",
@@ -1404,10 +1413,18 @@ do
 								width = "full",
 								disabled = IsAnchorDisabled,
 							},
+							onlyActiveInRaids = {
+								type = "toggle",
+								name = L.onlyActiveInRaids,
+								desc = L.onlyActiveInRaidsDesc,
+								order = 4,
+								width = "full",
+								disabled = IsAnchorDisabled,
+							},
 							otherPlayerType = {
 								type = "select",
 								name = L.chooseAPlayer,
-								order = 4,
+								order = 5,
 								width = 1.3,
 								values = {
 									tank = L.theOtherTank,
@@ -1426,13 +1443,13 @@ do
 							smallseparator = {
 								type = "description",
 								name = "",
-								order = 5,
+								order = 6,
 								width = 0.1,
 							},
 							otherPlayerName = {
 								type = "select",
 								name = L.playerInYourGroup,
-								order = 6,
+								order = 7,
 								width = 1.5,
 								values = function()
 									local playerList = {}
@@ -1463,7 +1480,7 @@ do
 							},
 							otherPlayerIsTankLabel = {
 								type = "description",
-								order = 7,
+								order = 8,
 								width = 1.5,
 								name = function()
 									return L.theOtherTankDesc:format(FindTank() or L.none)
@@ -1476,7 +1493,7 @@ do
 							onlyWhenYouAreTank = {
 								type = "toggle",
 								name = L.onlyWhenYouAreTank,
-								order = 8,
+								order = 9,
 								width = "full",
 								get = function()
 									return db.onlyWhenYouAreTank
@@ -1890,10 +1907,12 @@ function plugin:OnEngage(_, module)
 	end
 	HideHelpTip()
 
-	if not db.player.disabled and db.player.onlyActiveDuringBosses and containers.player then
+	local _, instanceType = BigWigsLoader.GetInstanceInfo()
+	local isInRaid = instanceType == "raid"
+	if not db.player.disabled and db.player.onlyActiveDuringBosses and (not db.player.onlyActiveInRaids or isInRaid) and containers.player then
 		containers.player:SetEnabled(true)
 	end
-	if not db.other.disabled and db.other.onlyActiveDuringBosses and containers.other and previouslyFoundUnit then
+	if not db.other.disabled and db.other.onlyActiveDuringBosses and (not db.other.onlyActiveInRaids or isInRaid) and containers.other and previouslyFoundUnit then
 		containers.other:SetEnabled(true)
 	end
 end
@@ -2427,11 +2446,15 @@ do
 				auraContainer:SetUnit(unitToken)
 			end
 
-			if optionsDB.onlyActiveDuringBosses then
-				auraContainer:SetEnabled(not optionsDB.disabled and unitToken ~= nil and next(activatedModules) ~= nil)
-			else
-				auraContainer:SetEnabled(not optionsDB.disabled and unitToken ~= nil)
+			local enabled = not optionsDB.disabled and unitToken ~= nil
+			if enabled and optionsDB.onlyActiveDuringBosses then
+				enabled = next(activatedModules) ~= nil
 			end
+			if enabled and optionsDB.onlyActiveInRaids then
+				local _, instanceType = BigWigsLoader.GetInstanceInfo()
+				enabled = instanceType == "raid"
+			end
+			auraContainer:SetEnabled(enabled)
 
 			auraContainer:ClearAllPoints()
 			local axis, point, x, y

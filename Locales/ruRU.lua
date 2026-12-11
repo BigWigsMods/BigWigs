@@ -1069,6 +1069,8 @@ L.auras = "Ауры" -- Buffs/Debuffs
 L.aurasDesc = "BigWigs может помочь Вам отслеживать дебаффы босса, если они будут наложены на Вас, отображая их как иконки.\n|cFF33FF99Это может помочь Вам с отображением важных дебаффов отдельно от обычных.|r\n\n"
 --L.onlyActiveDuringBosses = "Only active during bosses"
 --L.onlyActiveDuringBossesDesc = "Enabling this option means you will only ever see debuffs during a boss encounter, and not during trash fights."
+--L.onlyActiveInRaids = "Only active in raids"
+--L.onlyActiveInRaidsDesc = "Enabling this option means you will only ever see debuffs in raids, and not in dungeons or other zones."
 
 L.createTestAura = "Создать тестовую ауру"
 L.showDispelType = "Показывать индикатор типа рассеивания"

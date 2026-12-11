@@ -792,6 +792,8 @@ L.auras = "光環" -- Buffs/Debuffs
 L.aurasDesc = "BigWigs 使用獨立且醒目的大圖示來追蹤首領對你施放的減益效果。\n|cFF33FF99這能將關鍵的減益狀態與一般的負面效果區分開來，讓你迅速掌握自身狀況。|r\n\n"
 --L.onlyActiveDuringBosses = "Only active during bosses"
 --L.onlyActiveDuringBossesDesc = "Enabling this option means you will only ever see debuffs during a boss encounter, and not during trash fights."
+--L.onlyActiveInRaids = "Only active in raids"
+--L.onlyActiveInRaidsDesc = "Enabling this option means you will only ever see debuffs in raids, and not in dungeons or other zones."
 
 L.createTestAura = "創建測試光環"
 L.showDispelType = "顯示驅散類型圖示"

@@ -792,6 +792,8 @@ L.auras = "Auren" -- Buffs/Debuffs
 L.aurasDesc = "BigWigs kann helfen, Boss Debuffs bei Anwendung auf Dich zu verfolgen, indem diese als Symbole angezeigt werden.\n|cFF33FF99Dies kann helfen, da diese kritischen Debuffs separat von den übrigen Debuffs angezeigt werden.|r\n\n"
 L.onlyActiveDuringBosses = "Nur bei Bossen aktiv"
 L.onlyActiveDuringBossesDesc = "Durch diese Option werden Debuffs nur während Bossbegegnungen und nicht bei Trashkämpfen angezeigt."
+--L.onlyActiveInRaids = "Only active in raids"
+--L.onlyActiveInRaidsDesc = "Enabling this option means you will only ever see debuffs in raids, and not in dungeons or other zones."
 
 L.createTestAura = "Testaura erstellen"
 L.showDispelType = "Bannhinweise anzeigen"

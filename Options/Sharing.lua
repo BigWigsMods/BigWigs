@@ -303,6 +303,7 @@ local aurasPositionSettingsToExport = { -- Applied to both the "player" and "oth
 local aurasUnitSettingsToExport = { -- Applied to both the "player" and "other" tables
 	"disabled",
 	"onlyActiveDuringBosses",
+	"onlyActiveInRaids",
 	"width",
 	"height",
 	"keepAspectRatio",

@@ -792,6 +792,8 @@ L.auras = "Auras" -- Buffs/Debuffs
 L.aurasDesc = "BigWigs peut vous aider à traquer les affaiblissements que les boss peuvent vous appliquer en tant qu'icônes.\n|cFF33FF99Cela peut vous aider à afficher les affaiblissements critiques, séparément de vos affaiblissements normaux.|r\n\n"
 L.onlyActiveDuringBosses = "Actif uniquement pendant les boss"
 L.onlyActiveDuringBossesDesc = "L'activation de cette option fera en sorte que vous ne voyez les affaiblissements que lors des rencontres contre les boss, et non pas contre les combats d'ennemis ordinaires."
+--L.onlyActiveInRaids = "Only active in raids"
+--L.onlyActiveInRaidsDesc = "Enabling this option means you will only ever see debuffs in raids, and not in dungeons or other zones."
 
 L.createTestAura = "Créer une Aura de Test"
 L.showDispelType = "Afficher l'indicateur du type de dissipation"
