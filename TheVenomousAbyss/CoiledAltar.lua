@@ -15,8 +15,6 @@ mod:SetStage(1)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 
 local durationEventCount = {}
 local warnStageThree = false
@@ -207,19 +205,7 @@ end
 -- Initialization
 --
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "MythicTimeline")
-	else
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "OtherTimeline")
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
 	self:SetStage(1)
 	self:ResetCounts()
 	warnStageThree = false
@@ -234,6 +220,8 @@ function mod:OnEncounterStart()
 		self:RegisterEvent("ENCOUNTER_WARNING")
 	end
 	self:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", nil, "boss2")
+
+	self:SetTimelineHandler(self:Mythic() and "MythicTimeline" or "OtherTimeline")
 end
 
 function mod:OnBossDisable()
@@ -266,8 +254,7 @@ end
 -- Timeline Event Handlers
 --
 
-function mod:MythicTimeline(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:MythicTimeline(eventInfo)
 	local barInfo = nil
 
 	local duration = eventInfo.duration
@@ -377,11 +364,10 @@ function mod:MythicTimeline(_, eventInfo)
 		end
 	end
 
-	self:HandleBar(barInfo, eventInfo)
+	return self:HandleBar(barInfo, eventInfo)
 end
 
-function mod:OtherTimeline(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:OtherTimeline(eventInfo)
 	local barInfo = nil
 
 	local duration = eventInfo.duration
@@ -419,7 +405,7 @@ function mod:OtherTimeline(_, eventInfo)
 		elseif rounded == 20 or rounded == 17 or rounded == 21 or rounded == 16 then
 			barInfo = self:Sever()
 			if self:Story() then -- canceled instead of finished
-				barInfo.timer = self:ScheduleTimer(function() self:StopTimelineBar(barInfo, true) end, duration)
+				barInfo.timer = self:ScheduleTimer("FinishTimelineBar", duration, barInfo)
 			end
 		elseif rounded == 85 then
 			barInfo = self:FangsOfTheCoiledAltar()
@@ -453,14 +439,14 @@ function mod:OtherTimeline(_, eventInfo)
 			elseif rounded == 6 or rounded == 34 then -- 5.5
 				barInfo = self:Dreadmarch(duration)
 				if self:Story() then -- canceled instead of finished
-					barInfo.timer = self:ScheduleTimer(function() self:StopTimelineBar(barInfo, true) end, duration)
+					barInfo.timer = self:ScheduleTimer("FinishTimelineBar", duration, barInfo)
 				end
 			elseif rounded == 20 or rounded == 40 then
 				barInfo = self:Gloombomb()
 			elseif rounded == 32 or rounded == 33 then
 				barInfo = self:SoulSever()
 				if self:Story() then -- canceled instead of finished
-					barInfo.timer = self:ScheduleTimer(function() self:StopTimelineBar(barInfo, true) end, duration)
+					barInfo.timer = self:ScheduleTimer("FinishTimelineBar", duration, barInfo)
 				end
 			end
 		end
@@ -510,7 +496,7 @@ function mod:OtherTimeline(_, eventInfo)
 			elseif rounded == 29 or rounded == 28 or rounded == 30 or rounded == 33 then
 				barInfo = self:BlightedSever()
 				if self:Story() then -- canceled instead of finished
-					barInfo.timer = self:ScheduleTimer(function() self:StopTimelineBar(barInfo, true) end, duration)
+					barInfo.timer = self:ScheduleTimer("FinishTimelineBar", duration, barInfo)
 				end
 			elseif rounded == 92 or rounded == 91 then
 				barInfo = self:DefilementOfTheCoiledAltar()
@@ -526,7 +512,7 @@ function mod:OtherTimeline(_, eventInfo)
 		end
 	end
 
-	self:HandleBar(barInfo, eventInfo)
+	return self:HandleBar(barInfo, eventInfo)
 end
 
 function mod:HandleBar(barInfo, eventInfo)
@@ -541,99 +527,74 @@ function mod:HandleBar(barInfo, eventInfo)
 	end
 
 	if barInfo then
-		barInfo.eventID = eventInfo.id
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration or eventInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
+		if barInfo.gapTimer then
+			-- Start the next bar when this one finishes
+			local onFinished = barInfo.onFinished
+			barInfo.onFinished = function(_, ...)
+				if not self:IsWiping() then
+					-- reuse the eventID to set the spell indicator for the next bar
+					self:Bar(barInfo.key, barInfo.gapTimer, CL.count:format(self:GetRename(barInfo.key, barInfo.renamePosition), spellCount[barInfo.key]), nil, barInfo.eventID)
+				end
+				if onFinished then
+					return onFinished(barInfo, ...)
+				end
+			end
 		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+		if barInfo.key == 1282487 then -- Fangs of the Coiled Altar, ending it is handled in :OnTimelineStateChanged
+			barInfo.ignoreState = true
+		end
+	end
+	return barInfo
+end
 
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+-- Finish a bar whose event gets canceled instead of finished, unless it already ended
+function mod:FinishTimelineBar(barInfo)
+	for eventID, info in self:IterateTimelineBars() do
+		if info == barInfo then
+			self:StopTimelineBar(eventID, true)
+			return
 		end
 	end
 end
 
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local state = C_EncounterTimeline.GetEventState(eventID)
-	local barInfo = activeBars[eventID]
-
-	if barInfo and barInfo.key == 1282487 and state == 3 then -- Fangs of the Coiled Altar (Canceled)
-		self:StopBar(barInfo.msg)
-		activeBars[eventID] = nil
-
-		-- mythic typically fires the next event before canceling
-		if spellCount[1282487] > barInfo.count then
-			-- next bar started, so it finished
-			if self:ShouldShowBars() then
-				barInfo:onFinished()
-			end
-		else
-			-- normal and heroic typically cancel and delay the next event
-			self:SimpleTimer(function()
-				if spellCount[1282487] > barInfo.count then
-					-- next bar started, so it finished
-					if self:ShouldShowBars() then
-						barInfo:onFinished()
-					end
-				else
-					-- actually ended early, so trigger next phase
-					self:StartPhaseTwo()
-				end
-			end, 0.1)
+function mod:OnTimelineStateChanged(eventID, state)
+	if state ~= 2 and state ~= 3 then return end
+	local barInfo
+	for id, info in self:IterateTimelineBars() do
+		if id == eventID then
+			barInfo = info
+			break
 		end
+	end
+	if not barInfo or barInfo.key ~= 1282487 then return end -- Fangs of the Coiled Altar
 
+	if state == 2 then -- Finished
+		self:StopTimelineBar(eventID, true)
 		return
 	end
 
-	if barInfo and not barInfo.ignoreState then
-		if state == 2 then -- Finished
-			self:StopTimelineBar(barInfo, true)
-		elseif state == 3 then -- Canceled
-			self:StopTimelineBar(barInfo, false, true)
+	-- Canceled
+	self:StopTimelineBar(eventID)
+
+	-- mythic typically fires the next event before canceling
+	if spellCount[1282487] > barInfo.count then
+		-- next bar started, so it finished
+		if self:ShouldShowBars() then
+			barInfo:onFinished()
 		end
-	elseif backupBars[eventID] then
-		if state == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif state == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif state == 2 or state == 3 then -- Enum.EncounterTimelineEventState.Finished / Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	activeBars[eventID] = nil
-	backupBars[eventID] = nil
-end
-
-function mod:StopTimelineBar(barInfo, isFinished, runCanceled)
-	if not barInfo then return end
-	if barInfo.state and barInfo.state >= 2 then return end -- already ended
-
-	-- Start the next bar if there is a gap timer
-	if isFinished and barInfo.gapTimer and self:ShouldShowBars() and not self:IsWiping() then
-		-- reuse the eventID to set the spell indicator for the next bar
-		self:Bar(barInfo.key, barInfo.gapTimer, CL.count:format(self:GetRename(barInfo.key, barInfo.renamePosition), spellCount[barInfo.key]), nil, barInfo.eventID)
-	end
-
-	self:StopBar(barInfo.msg)
-	if isFinished and barInfo.onFinished and self:ShouldShowBars() and not self:IsWiping() then
-		barInfo:onFinished()
-	end
-
-	if not isFinished and runCanceled and barInfo.onCanceled then
-		barInfo:onCanceled()
-	end
-
-	barInfo.state = isFinished and 2 or 3 -- Finished/Canceled
-	if barInfo.eventID then
-		activeBars[barInfo.eventID] = nil
+	else
+		-- normal and heroic typically cancel and delay the next event
+		self:SimpleTimer(function()
+			if spellCount[1282487] > barInfo.count then
+				-- next bar started, so it finished
+				if self:ShouldShowBars() then
+					barInfo:onFinished()
+				end
+			else
+				-- actually ended early, so trigger next phase
+				self:StartPhaseTwo()
+			end
+		end, 0.1)
 	end
 end
 

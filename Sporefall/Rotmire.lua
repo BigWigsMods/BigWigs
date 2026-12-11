@@ -14,8 +14,6 @@ mod:UseCustomTimers(true)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 local countForDuration = {}
 local tankList = {}
 
@@ -83,15 +81,7 @@ end
 -- Initialization
 --
 
-function mod:OnBossEnable()
-	backupBars = {}
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
 	countForDuration = {}
 
 	fungalBloomCount = 1
@@ -104,99 +94,39 @@ function mod:OnEncounterStart()
 	self:GROUP_ROSTER_UPDATE()
 
 	self:Berserk(528, true)
+
+	self:SetTimelineHandler("Timeline")
 end
 
 --------------------------------------------------------------------------------
 -- Timeline Event Handlers
 --
 
-function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
-	local barInfo = nil
-
-	local duration = eventInfo.duration
-	local durationRounded = self:RoundNumber(duration, 0)
+function mod:Timeline(eventInfo)
+	local durationRounded = self:RoundNumber(eventInfo.duration, 0)
 
 	if durationRounded == 8 or durationRounded == 21 then -- Bursting Pustules
-		barInfo = self:BurstingPustules()
+		return self:BurstingPustules()
 	elseif durationRounded == 13 then
 		countForDuration[durationRounded] = (countForDuration[durationRounded] or 0) + 1
 		if countForDuration[durationRounded] % 2 == 1 then -- Awaken Fungi -> Putred Fist
-			barInfo = self:AwakenFungi()
-		else
-			barInfo = self:PutridFist()
+			return self:AwakenFungi()
 		end
+		return self:PutridFist()
 	elseif durationRounded == 24 or durationRounded == 12 then -- Putrid Fist
-		barInfo = self:PutridFist()
+		return self:PutridFist()
 	elseif durationRounded == 41 then -- Festering Vines
-		barInfo = self:FesteringVines()
+		return self:FesteringVines()
 	elseif durationRounded == 114 then -- Fungal Bloom
-		barInfo = self:FungalBloom()
+		return self:FungalBloom()
 	elseif durationRounded == 49 then
 		countForDuration[durationRounded] = (countForDuration[durationRounded] or 0) + 1
 		if countForDuration[durationRounded] % 3 == 1 then -- Awaken Fungi -> Bursting Pustules -> Festering Vines
-			barInfo = self:AwakenFungi()
+			return self:AwakenFungi()
 		elseif countForDuration[durationRounded] % 3 == 2 then
-			barInfo = self:BurstingPustules()
-		else
-			barInfo = self:FesteringVines()
+			return self:BurstingPustules()
 		end
-	end
-
-	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration or eventInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
-		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		if state == 2 then -- Finished
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onFinished and self:ShouldShowBars() then
-				barInfo.onFinished()
-			end
-		elseif state == 3 then -- Canceled
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onCanceled and self:ShouldShowBars() then
-				barInfo.onCanceled()
-			end
-		end
-	elseif backupBars[eventID] then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		if state == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif state == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif state == 2 or state == 3 then -- Enum.EncounterTimelineEventState.Finished / Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		activeBars[eventID] = nil
-	elseif backupBars[eventID] then
-		backupBars[eventID] = nil
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		return self:FesteringVines()
 	end
 end
 

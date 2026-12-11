@@ -26,7 +26,7 @@
 ## X-Wago-ID: 5NRegwG3
 
 ## OptionalDeps: Ace3, LibCandyBar-3.0, LibSharedMedia-3.0, LibSink-2.0, LibDBIcon-1.0, LibDDI-1.0, LibSpecialization, LibDualSpec-1.0, LibCustomGlow-1.0, LibKeystone, LibLatency, LibDurability
-## SavedVariables: BigWigs3DB, BigWigsIconDB, BigWigsStatsDB
+## SavedVariables: BigWigs3DB, BigWigsIconDB, BigWigsStatsDB, BigWigsEventLogDB
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
@@ -96,6 +96,7 @@ Plugins\Wipe.lua
 Plugins\BattleRes.lua [AllowLoadGameType standard, mists]
 Plugins\Timeline.lua [AllowLoadGameType standard]
 Plugins\Auras.lua [AllowLoadGameType mainline]
+Plugins\EventLog.lua [AllowLoadGameType mainline]
 Options\Sharing.lua
 Options\InstanceSharing.lua
 Options\Options.lua
