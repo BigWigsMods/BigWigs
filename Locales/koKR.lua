@@ -792,8 +792,8 @@ L.auras = "오라" -- Buffs/Debuffs
 L.aurasDesc = "BigWigs는 보스 디버프가 적용되었을 때 이를 아이콘으로 표시하여 확인하는 데 도움을 줍니다.\n|cFF33FF99이를 통해 치명적인 디버프를 일반 디버프와 별도로 표시하여 유용하게 활용할 수 있습니다.|r\n\n"
 L.onlyActiveDuringBosses = "보스 전투 중에만 활성화"
 L.onlyActiveDuringBossesDesc = "이 옵션을 켜면 일반 몹 전투에서는 디버프가 표시되지 않고 보스 전투 중에만 표시됩니다."
---L.onlyActiveInRaids = "Only active in raids"
---L.onlyActiveInRaidsDesc = "Enabling this option means you will only ever see debuffs in raids, and not in dungeons or other zones."
+L.onlyActiveInRaids = "레이드에서만 활성화"
+L.onlyActiveInRaidsDesc = "이 옵션을 활성화하면 던전이나 다른 지역에서는 디버프를 볼 수 없으며, 레이드에서만 디버프가 표시됩니다."
 
 L.createTestAura = "테스트 오라 생성"
 L.showDispelType = "해제 유형 표시기 표시"
