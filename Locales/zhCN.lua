@@ -792,8 +792,8 @@ L.auras = "光环" -- Buffs/Debuffs
 L.aurasDesc = "BigWigs 可以将你身上的首领减益以图标形式显示，方便你追踪。\n|cFF33FF99这样能把关键减益与普通减益分开显示，让你更直观地掌握自身状态。|r\n\n"
 L.onlyActiveDuringBosses = "仅首领战中启用"
 L.onlyActiveDuringBossesDesc = "启用此选项后，减益仅会在首领战中显示，小怪战斗中不会显示。"
---L.onlyActiveInRaids = "Only active in raids"
---L.onlyActiveInRaidsDesc = "Enabling this option means you will only ever see debuffs in raids, and not in dungeons or other zones."
+L.onlyActiveInRaids = "仅在团队副本中生效"
+L.onlyActiveInRaidsDesc = "启用此选项后，你只会在团队副本中看到减益，而不会在地下城或其他区域看到。"
 
 L.createTestAura = "创建测试光环"
 L.showDispelType = "显示驱散类型指示器"
