@@ -4592,12 +4592,16 @@ do
 		local player, class
 		if type(info) == "table" then
 			player = info.targetName
-			class = select(2, GetPlayerInfoByGUID(info.targetGUID))
-		else
+			if player and classColorMessages and info.targetGUID then
+				class = select(2, GetPlayerInfoByGUID(info.targetGUID))
+			end
+		elseif info then
 			player = UnitSpellTargetName(info)
-			class = UnitSpellTargetClass(info)
+			if player and classColorMessages then
+				class = UnitSpellTargetClass(info)
+			end
 		end
-		if class and classColorMessages then
+		if class then
 			local classColor = GetClassColor(class)
 			if classColor then
 				player = classColor:WrapTextInColorCode(player)
@@ -4609,7 +4613,10 @@ do
 		else
 			msg = text or self:SpellName(key)
 		end
-		self:Message(key, color, CL.other:format(msg, player), icon)
+		if player then
+			msg = CL.other:format(msg, player)
+		end
+		self:Message(key, color, msg, icon)
 	end
 end
 
