@@ -522,29 +522,25 @@ end
 --
 
 do
-	local function UpdateInfoBoxList()
-		if mod:IsEngaged() and not isIntermission then
-			mod:SimpleTimer(UpdateInfoBoxList, 0.5)
-
-			local minRange, maxRange = mod:GetUnitMinMaxRange("boss2")
-			if minRange < 40 then
-				if minRange == 0 and maxRange == 0 then -- Change text when one of the bosses dies
-					mod:SetInfo("infobox", 3, CL.boss)
-					mod:SetInfo("infobox", 5, "")
-					mod:SetInfo("infobox", 6, "")
-				else
-					mod:SetInfo("infobox", 6, ("%d - %d"):format(minRange, maxRange), 1, 0.1, 0.1)
-				end
+	local function UpdateInfoBoxList(self)
+		local minRange, maxRange = self:GetUnitMinMaxRange("boss2")
+		if minRange < 40 then
+			if minRange == 0 and maxRange == 0 then -- Change text when one of the bosses dies
+				self:SetInfo("infobox", 3, CL.boss)
+				self:SetInfo("infobox", 5, "")
+				self:SetInfo("infobox", 6, "")
 			else
-				mod:SetInfo("infobox", 6, ("%d - %d"):format(minRange, maxRange), 0.1, 1, 0.1)
+				self:SetInfo("infobox", 6, ("%d - %d"):format(minRange, maxRange), 1, 0.1, 0.1)
 			end
+		else
+			self:SetInfo("infobox", 6, ("%d - %d"):format(minRange, maxRange), 0.1, 1, 0.1)
+		end
 
-			minRange, maxRange = mod:GetUnitMinMaxRange("boss1")
-			if minRange < 40 then
-				mod:SetInfo("infobox", 4, ("%d - %d"):format(minRange, maxRange), 1, 0.1, 0.1)
-			else
-				mod:SetInfo("infobox", 4, ("%d - %d"):format(minRange, maxRange), 0.1, 1, 0.1)
-			end
+		minRange, maxRange = self:GetUnitMinMaxRange("boss1")
+		if minRange < 40 then
+			self:SetInfo("infobox", 4, ("%d - %d"):format(minRange, maxRange), 1, 0.1, 0.1)
+		else
+			self:SetInfo("infobox", 4, ("%d - %d"):format(minRange, maxRange), 0.1, 1, 0.1)
 		end
 	end
 
@@ -555,7 +551,8 @@ do
 			self:SetInfo("infobox", 1, CL.debuff)
 			self:SetInfo("infobox", 3, CL.breath) -- Breath of Ula
 			self:SetInfo("infobox", 5, CL.blood) -- Blood of Ula'tek
-			UpdateInfoBoxList()
+			UpdateInfoBoxList(self)
+			self:StartInfoUpdater("infobox", 0.5, UpdateInfoBoxList)
 			self:SetInfoTimerBar("infobox", 1, 2, startTime, MARK_INTERVAL, 0.1, 0.1, 1, 0.6)
 			infoBoxTimer = self:ScheduleRepeatingTimer(function()
 				startTime = startTime + MARK_INTERVAL
