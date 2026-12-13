@@ -761,6 +761,7 @@ function boss:Disable(isWipe)
 
 		-- Cancel and clean up scheduled events
 		self:CancelAllTimers()
+		self:StopInfoUpdater()
 		scheduledEvents[self] = nil
 		if NewTimedSignalMap then
 			-- Keep state.map across wipes/disables because Initialize() only runs once per module
@@ -3745,7 +3746,51 @@ end
 -- @param key the option key to check
 function boss:CloseInfo(key)
 	if checkFlag(self, key, C.INFOBOX) then
+		self:StopInfoUpdater()
 		self:SendMessage("BigWigs_HideInfoBox", self)
+	end
+end
+
+do
+	local infoBoxUpdaters = {}
+
+	--- Repeatedly invoke a callback while the "Info Box" is open.
+	-- Automatically canceled on CloseInfo or module Disable.
+	-- @param key the option key to check
+	-- @number interval delay in seconds between updates
+	-- @param func callback function invoked with (self) on each interval
+	function boss:StartInfoUpdater(key, interval, func)
+		if checkFlag(self, key, C.INFOBOX) then
+			local state = infoBoxUpdaters[self]
+			if not state then
+				state = {
+					func = func,
+					interval = interval,
+					active = true,
+					map = NewTimedSignalMap(function()
+						state.func(self)
+						if state.active then
+							state.map:SignalAfter(1, state.interval)
+						end
+					end),
+				}
+				infoBoxUpdaters[self] = state
+			else
+				state.func = func
+				state.interval = interval
+				state.active = true
+			end
+			state.map:SignalAfter(1, interval)
+		end
+	end
+
+	--- Stop the currently running "Info Box" updater, if any.
+	function boss:StopInfoUpdater()
+		local state = infoBoxUpdaters[self]
+		if state then
+			state.active = false
+			state.map:CancelAllSignals()
+		end
 	end
 end
 
