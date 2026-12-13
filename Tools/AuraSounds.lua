@@ -39,6 +39,7 @@ do
 		trigger = true,
 		unit = true,
 		playerName = true,
+		onlyWhenYouAreTank = true,
 		sound = true,
 		throttleSeconds = true,
 	}
@@ -91,6 +92,9 @@ do
 				else
 					local trimmed = soundInfo.playerName:trim()
 					soundInfo.playerName = trimmed ~= "" and trimmed or nil
+				end
+				if soundInfo.unit ~= "tank" or soundInfo.onlyWhenYouAreTank ~= true then
+					soundInfo.onlyWhenYouAreTank = nil
 				end
 				if type(soundInfo.throttleSeconds) ~= "number" then
 					soundInfo.throttleSeconds = 1
@@ -194,7 +198,9 @@ do
 			local auraDB = db.profile.sounds[index]
 			local checkUnit
 			if auraDB.unit == "tank" then
-				if cacheTank ~= nil then
+				if auraDB.onlyWhenYouAreTank and UnitGroupRolesAssigned("player") ~= "TANK" then
+					checkUnit = false
+				elseif cacheTank ~= nil then
 					checkUnit = cacheTank
 				else
 					checkUnit = GetUnitToken(auraDB.unit) or false
@@ -267,7 +273,9 @@ do
 				local unit = info.unit
 				if unit == "tank" then
 					frame:RegisterEvent("GROUP_ROSTER_UPDATE")
-					if cacheTank ~= nil then
+					if info.onlyWhenYouAreTank and UnitGroupRolesAssigned("player") ~= "TANK" then
+						unit = false
+					elseif cacheTank ~= nil then
 						unit = cacheTank
 					else
 						unit = GetUnitToken("tank") or false
@@ -402,9 +410,18 @@ do
 			local auraDB = info.arg
 			if not FindSoundIndex(auraDB) then return end
 			local key = info[#info]
-			auraDB[key] = value
-			if key == "unit" and value ~= "name" then
-				auraDB.playerName = nil
+			if key == "onlyWhenYouAreTank" then
+				auraDB.onlyWhenYouAreTank = value or nil
+			else
+				auraDB[key] = value
+				if key == "unit" then
+					if value ~= "name" then
+						auraDB.playerName = nil
+					end
+					if value ~= "tank" then
+						auraDB.onlyWhenYouAreTank = nil
+					end
+				end
 			end
 			RefreshAuraSounds()
 		end
@@ -462,6 +479,9 @@ do
 		end
 		local function PlayerNameHidden(info)
 			return info.arg.unit ~= "name"
+		end
+		local function OnlyWhenYouAreTankHidden(info)
+			return info.arg.unit ~= "tank"
 		end
 
 		local function UnitDescName(info)
@@ -602,6 +622,15 @@ do
 						arg = soundInfo,
 						width = "full",
 						order = 8,
+					},
+					onlyWhenYouAreTank = {
+						type = "toggle",
+						name = L.onlyPlayWhenYouAreTank,
+						desc = L.onlyPlayWhenYouAreTankDesc,
+						hidden = OnlyWhenYouAreTankHidden,
+						arg = soundInfo,
+						width = "full",
+						order = 9,
 					},
 				},
 			}
