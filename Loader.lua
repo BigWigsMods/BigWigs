@@ -143,6 +143,7 @@ public.Ambiguate = Ambiguate
 public.CTimerAfter = CTimerAfter
 public.CTimerNewTicker = C_Timer.NewTicker
 public.CTimerNewTimer = CTimerNewTimer
+public.CTimerNewTimedSignalMap = C_Timer.NewTimedSignalMap
 public.DoCountdown = C_PartyInfo.DoCountdown
 public.GetAreaInfo = C_Map.GetAreaInfo
 public.GetBestMapForUnit = GetBestMapForUnit

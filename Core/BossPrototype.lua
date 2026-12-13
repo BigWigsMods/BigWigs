@@ -49,6 +49,7 @@ end or isRetail and EJ_GetEncounterInfo or function(key)
 	return BigWigsAPI:GetLocale("BigWigs: Encounters")[key]
 end
 local SendChatMessage, GetInstanceInfo, SimpleTimer, SetRaidTarget = loader.SendChatMessage, loader.GetInstanceInfo, loader.CTimerAfter, loader.SetRaidTarget
+local NewTimedSignalMap = loader.CTimerNewTimedSignalMap
 local hasanysecretvalues = hasanysecretvalues or function() return false end -- XXX 12.0 compat
 local UnitGUID = loader.UnitGUID
 local RegisterAddonMessagePrefix = loader.RegisterAddonMessagePrefix
@@ -65,6 +66,7 @@ local petUtilityFrame = CreateFrame("Frame")
 local activeNameplateUtilityFrame, inactiveNameplateUtilityFrame = CreateFrame("Frame"), CreateFrame("Frame")
 local engagedGUIDs, activeNameplates, nameplateWatcher = {}, {}, nil
 local enabledModules, unitTargetScans, scheduledEvents, ieeuEvents = {}, {}, {}, {}
+local scheduledCallbacksByID, scheduledCallbacksByName = {}, {}
 local allowedEvents = {}
 local difficulty, maxPlayers
 local UpdateDispelStatus, UpdateInterruptStatus = nil, nil
@@ -604,7 +606,23 @@ do
 	end
 end
 
-function boss:Initialize() core:RegisterBossModule(self.moduleName) end
+function boss:Initialize()
+	if NewTimedSignalMap then
+		local state
+		state = {
+			callbacks = {},
+			map = NewTimedSignalMap(function(id)
+				local func = state.callbacks[id]
+				if func then
+					state.callbacks[id] = nil
+					func()
+				end
+			end),
+		}
+		scheduledCallbacksByID[self] = state
+	end
+	core:RegisterBossModule(self.moduleName)
+end
 function boss:Enable(isWipe)
 	if not self:IsEnabled() then
 		self.enabled = true
@@ -671,6 +689,20 @@ function boss:Disable(isWipe)
 		-- Cancel and clean up scheduled events
 		self:CancelAllTimers()
 		scheduledEvents[self] = nil
+		if NewTimedSignalMap then
+			-- Keep state.map across wipes/disables because Initialize() only runs once per module
+			local idState = scheduledCallbacksByID[self]
+			idState.map:CancelAllSignals()
+			idState.callbacks = {}
+			local nameState = scheduledCallbacksByName[self]
+			if nameState then
+				nameState.map:CancelAllSignals()
+				nameState.keyToId = {}
+				nameState.idToKey = {}
+				nameState.callbacks = {}
+				nameState.nextId = 0
+			end
+		end
 
 		-- No enabled modules? Unregister the combat log!
 		if #enabledModules == 0 then
@@ -5207,6 +5239,124 @@ function boss:CancelAllTimers()
 		k:Cancel()
 	end
 	scheduledEvents[self] = {}
+end
+
+do
+	local function setNameCallback(self, name, func)
+		local state = scheduledCallbacksByName[self]
+		if not state then
+			state = {
+				keyToId = {},
+				idToKey = {},
+				callbacks = {},
+				nextId = 0,
+				map = NewTimedSignalMap(function(id)
+					local callback = state.callbacks[id]
+					if callback then
+						local key = state.idToKey[id]
+						state.idToKey[id] = nil
+						state.callbacks[id] = nil
+						if key ~= nil and state.keyToId[key] == id then
+							state.keyToId[key] = nil
+						end
+						callback()
+					end
+				end),
+			}
+			scheduledCallbacksByName[self] = state
+		end
+		local id = state.keyToId[name]
+		if not id then
+			id = state.nextId + 1
+			state.nextId = id
+			state.keyToId[name] = id
+			state.idToKey[id] = name
+		end
+		state.callbacks[id] = func
+		return state.map, id
+	end
+
+	--- Schedule or replace a keyed callback after a delay.
+	-- @param key numeric ID or string name
+	-- @number delay how long to wait in seconds until triggering the function
+	-- @param func callback function to trigger after the delay
+	function boss:ScheduleCallback(key, delay, func)
+		if type(key) == "number" then
+			local state = scheduledCallbacksByID[self]
+			state.callbacks[key] = func
+			state.map:SignalAfter(key, delay)
+		else
+			local map, id = setNameCallback(self, key, func)
+			map:SignalAfter(id, delay)
+		end
+	end
+
+	--- Schedule or replace a keyed callback at a specific GetTime() timestamp.
+	-- @param key numeric ID or string name
+	-- @number timestamp the GetTime() value at which to trigger the function
+	-- @param func callback function to trigger at the timestamp
+	function boss:ScheduleCallbackAt(key, timestamp, func)
+		if type(key) == "number" then
+			local state = scheduledCallbacksByID[self]
+			state.callbacks[key] = func
+			state.map:SignalAt(key, timestamp)
+		else
+			local map, id = setNameCallback(self, key, func)
+			map:SignalAt(id, timestamp)
+		end
+	end
+end
+
+--- Cancel a callback scheduled with ScheduleCallback or ScheduleCallbackAt.
+-- @param key numeric ID or string name
+function boss:CancelCallback(key)
+	if type(key) == "number" then
+		local state = scheduledCallbacksByID[self]
+		state.map:CancelSignal(key)
+		state.callbacks[key] = nil
+		return
+	end
+	local state = scheduledCallbacksByName[self]
+	if not state then return end
+	local id = state.keyToId[key]
+	if not id then return end
+	state.map:CancelSignal(id)
+	state.keyToId[key] = nil
+	state.idToKey[id] = nil
+	state.callbacks[id] = nil
+end
+
+--- Check whether a keyed callback is currently scheduled.
+-- @param key numeric ID or string name
+-- @return boolean
+function boss:HasCallback(key)
+	if type(key) == "number" then
+		return scheduledCallbacksByID[self].map:HasSignal(key)
+	end
+	local state = scheduledCallbacksByName[self]
+	if not state then return false end
+	local id = state.keyToId[key]
+	if not id then return false end
+	return state.map:HasSignal(id)
+end
+
+--- Get the remaining time for a scheduled keyed callback.
+-- @param key numeric ID or string name
+-- @return number
+function boss:GetCallbackRemainingTime(key)
+	local signalTime
+	if type(key) == "number" then
+		signalTime = scheduledCallbacksByID[self].map:GetSignalTime(key)
+	else
+		local state = scheduledCallbacksByName[self]
+		if not state then return 0 end
+		local id = state.keyToId[key]
+		if not id then return 0 end
+		signalTime = state.map:GetSignalTime(id)
+	end
+	if not signalTime then return 0 end
+	local remaining = signalTime - GetTime()
+	return remaining > 0 and remaining or 0
 end
 
 --- Flash the screen edges.
