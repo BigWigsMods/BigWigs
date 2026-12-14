@@ -41,7 +41,7 @@ end
 local UnitPosition, UnitIsConnected, UnitInPartyIsAI, UnitClass, UnitTokenFromGUID = UnitPosition, UnitIsConnected, UnitInPartyIsAI, UnitClass, loader.UnitTokenFromGUID
 local GetSpellName, GetSpellTexture, GetTime = loader.GetSpellName, loader.GetSpellTexture, GetTime
 local GetClassColor = C_ClassColor and C_ClassColor.GetClassColor -- XXX [Mainline:✓ MoP:✗ Wrath:✗ Vanilla:✗]
-local UnitSpellTargetName, UnitSpellTargetClass = UnitSpellTargetName, UnitSpellTargetClass
+local UnitSpellTargetName, UnitSpellTargetClass, PlayerIsSpellTarget = UnitSpellTargetName, UnitSpellTargetClass, PlayerIsSpellTarget
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local EJ_GetEncounterInfo = (isCata or isMists) and function(key)
 	return EJ_GetEncounterInfo(key) or BigWigsAPI:GetLocale("BigWigs: Encounters")[key]
@@ -4324,34 +4324,46 @@ do
 	-- @param[opt] text the message text (if nil, key is used)
 	-- @param[opt] icon the message icon (spell id or texture name, key is used if nil)
 	function boss:SecretTargetMessage(key, color, info, text, icon)
-		local player, class
-		if type(info) == "table" then
-			player = info.targetName
-			if player and classColorMessages and info.targetGUID then
-				class = select(2, GetPlayerInfoByGUID(info.targetGUID))
+		if self:CanPassRoleRestrictions(key) then
+			local player, class
+			local isUnit = false
+			if type(info) == "table" then
+				player = info.targetName
+				if player and classColorMessages and info.targetGUID then
+					local _
+					_, class = GetPlayerInfoByGUID(info.targetGUID)
+				end
+			elseif info then
+				isUnit = true
+				player = UnitSpellTargetName(info)
+				if player and classColorMessages then
+					class = UnitSpellTargetClass(info)
+				end
 			end
-		elseif info then
-			player = UnitSpellTargetName(info)
-			if player and classColorMessages then
-				class = UnitSpellTargetClass(info)
+			if class then
+				local classColor = GetClassColor(class)
+				if classColor then
+					player = classColor:WrapTextInColorCode(player)
+				end
+			end
+			local baseMsg
+			if not text and self:IsRenameAvailable(key) then
+				baseMsg = self:GetRename(key, 1)
+			else
+				baseMsg = text or self:SpellName(key)
+			end
+			local msg = player and CL.other:format(baseMsg, player) or baseMsg
+			local meOnlyEmph = self:CheckFlag(key, C.ME_ONLY_EMPHASIZE)
+			if isUnit and player and meOnlyEmph then
+				local isOnMe = PlayerIsSpellTarget(info)
+				self:SendMessage("BigWigs_SecretEmphasizedMessage", self, key, CL.you:format(baseMsg), "blue", isOnMe)
+				if not self:CheckFlag(key, C.ME_ONLY) then
+					self:Message(key, color, msg, icon, true)
+				end
+			else
+				self:Message(key, color, msg, icon, meOnlyEmph)
 			end
 		end
-		if class then
-			local classColor = GetClassColor(class)
-			if classColor then
-				player = classColor:WrapTextInColorCode(player)
-			end
-		end
-		local msg
-		if not text and self:IsRenameAvailable(key) then
-			msg = self:GetRename(key, 1)
-		else
-			msg = text or self:SpellName(key)
-		end
-		if player then
-			msg = CL.other:format(msg, player)
-		end
-		self:Message(key, color, msg, icon)
 	end
 end
 

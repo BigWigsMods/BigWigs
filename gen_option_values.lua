@@ -1532,7 +1532,7 @@ local function parseLua(file)
 				local color_index = color_methods[functionName]
 				if color_index then
 					color = tablize(unternary(argsList[color_index+offset], "\"(.-)\"", valid_colors))
-					if functionName:sub(1, 6) == "Target" or functionName == "StackMessageOld" or functionName == "StackMessage" then
+					if functionName:sub(1, 6) == "Target" or functionName == "StackMessageOld" or functionName == "StackMessage" or functionName == "SecretTargetMessage" then
 						if functionName ~= "TargetMessageFromBlizzMessage" then -- TargetMessageFromBlizzMessage never knows when an ability is on you, so it will never be blue
 							color[#color+1] = "blue" -- used when on the player
 						end

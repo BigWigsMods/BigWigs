@@ -20,6 +20,7 @@ local colorModule = nil
 local normalMessageAnchor, normalMessageFrame = nil, nil
 local emphMessageAnchor, emphMessageText = nil, nil
 local emphMessageFrame
+local secretEmphText = nil
 
 local labelsPrimaryPoint, labelsSecondaryPoint = nil, nil
 
@@ -156,7 +157,11 @@ local function updateProfile()
 			emphFlags = emphFlags .. ",SLUG"
 		end
 	end
-	emphMessageText:SetFont(LibSharedMedia:Fetch(FONT, db.emphFontName), db.emphFontSize, emphFlags)
+	local emphFont = LibSharedMedia:Fetch(FONT, db.emphFontName)
+	emphMessageText:SetFont(emphFont, db.emphFontSize, emphFlags)
+	if secretEmphText then
+		secretEmphText:SetFont(emphFont, db.emphFontSize, emphFlags)
+	end
 
 	normalMessageAnchor:RefixPosition()
 	emphMessageAnchor:RefixPosition()
@@ -868,6 +873,7 @@ function plugin:OnPluginEnable()
 
 	self:RegisterMessage("BigWigs_Message")
 	if BigWigsLoader.isModern then
+		self:RegisterMessage("BigWigs_SecretEmphasizedMessage")
 		self:RegisterEvent("ENCOUNTER_WARNING")
 		self:RegisterMessage("BigWigs_BlockBlizzMessages")
 		self:RegisterMessage("BigWigs_AllowBlizzMessages")
@@ -1037,6 +1043,59 @@ do
 				text = format("|T%s:15:15:0:0:64:64:4:60:4:60|t%s", icon, text)
 			end
 			chatFrames[db.chatOutput]:AddMessage(text, r, g, b)
+		end
+	end
+
+	if BigWigsLoader.isModern then
+		local secretEmphContainer = CreateFrame("Frame", nil, UIParent)
+		secretEmphContainer:SetFrameStrata("FULLSCREEN_DIALOG")
+		secretEmphContainer:SetFixedFrameStrata(true)
+		secretEmphContainer:SetFrameLevel(35) -- Above normal emphasized messages (level 30), behind GUI (level 100)
+		secretEmphContainer:SetFixedFrameLevel(true)
+		secretEmphContainer:SetPoint("CENTER", emphMessageAnchor, "CENTER")
+		secretEmphContainer:SetWidth(2000)
+		secretEmphContainer:SetHeight(80)
+
+		secretEmphText = secretEmphContainer:CreateFontString()
+		secretEmphText:SetPoint("CENTER", secretEmphContainer, "CENTER")
+		secretEmphText:Hide()
+
+		local secretUpdater = secretEmphText:CreateAnimationGroup()
+		secretUpdater:SetScript("OnFinished", function()
+			secretEmphText:Hide()
+		end)
+
+		local secretAnim = secretUpdater:CreateAnimation("Alpha")
+		secretAnim:SetFromAlpha(1)
+		secretAnim:SetToAlpha(0)
+		secretAnim:SetDuration(1.2)
+		secretAnim:SetStartDelay(1)
+
+		function plugin:BigWigs_SecretEmphasizedMessage(_, module, key, text, color, isOnMe, customDisplayTime)
+			if not text then return end
+
+			local r, g, b = 1, 1, 1 -- Default to white.
+			if type(color) == "table" then
+				if color.r and color.g and color.b then
+					r, g, b = color.r, color.g, color.b
+				else
+					r, g, b = unpack(color)
+				end
+			elseif colorModule then
+				r, g, b = colorModule:GetColor(color, module, key)
+			end
+
+			if db.emphUppercase and not self:IsSecret(text) then -- Cannot do upper or gsub on secrets :(
+				text = upper(text)
+				text = gsub(text, "(:%d+|)T", "%1t") -- Fix texture paths that need to end in lowercase |t
+			end
+			secretEmphContainer:SetAlphaFromBoolean(isOnMe, 1, 0)
+			secretEmphText:SetText(text)
+			secretEmphText:SetTextColor(r, g, b)
+			secretUpdater:Stop()
+			secretAnim:SetStartDelay(customDisplayTime or 1)
+			secretEmphText:Show()
+			secretUpdater:Play()
 		end
 	end
 end
