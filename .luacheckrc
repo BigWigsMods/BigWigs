@@ -417,6 +417,7 @@ globals = {
 	"UnitAffectingCombat",
 	"UnitCanAttack",
 	"UnitCastingInfo",
+	"UnitChannelInfo",
 	"UnitClass",
 	"UnitExists",
 	"UnitFactionGroup",
