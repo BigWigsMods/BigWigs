@@ -81,7 +81,6 @@ files["Core/BossPrototype.lua"].ignore = {
 	"113/UnitIsInteractable",
 	"113/UnitGroupRolesAssigned",
 	"113/UnitSpellTargetClass",
-	"113/UnitSpellTargetName",
 }
 files["Core/BossPrototype_Classic.lua"].ignore = {
 	"113/C_ClassColor",
@@ -103,7 +102,6 @@ files["Core/BossPrototype_Classic.lua"].ignore = {
 	"113/UnitIsInteractable",
 	"113/UnitGroupRolesAssigned",
 	"113/UnitSpellTargetClass",
-	"113/UnitSpellTargetName",
 }
 files["Core/Constants.lua"].ignore = {
 	"113/C_Spell",
@@ -440,5 +438,6 @@ globals = {
 	"UnitPowerMax",
 	"UnitPowerType", -- Multiple old modules
 	"UnitRace",
+	"UnitSpellTargetName",
 	"Minimap", -- Legion/TombOfSargeras/Kiljaeden.lua
 }
