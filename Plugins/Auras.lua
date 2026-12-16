@@ -2401,6 +2401,7 @@ do
 					candidateFilters = {
 						isFromPlayerOrPlayerPet = false,
 						excludeSpellIDs = {
+							-- [[ Retail ]]--
 							-- LFG debuffs
 							[26013] = true, -- Deserter
 							[71041] = true, -- Dungeon Deserter
@@ -2412,9 +2413,14 @@ do
 							[80354] = true, -- Temporal Displacement
 							[95809] = true, -- Insanity
 							[160455] = true, -- Fatigued
-							[264689] = true, -- Insanity
+							[264689] = true, -- Fatigued
+							[390435] = true, -- Exhaustion
 							-- Other debuffs
 							[124255] = true, -- Stagger
+							[308312] = true, -- Time Trial Practice
+							[1254550] = true, -- Arcane Empowerment
+
+							-- [[ Forever ]]--
 						},
 					},
 					layout = {
