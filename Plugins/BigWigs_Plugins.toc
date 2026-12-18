@@ -47,7 +47,7 @@ Nameplates.lua [AllowLoadGameType classic]
 BossBlock.lua
 InfoBox.lua
 RaidIcon.lua [AllowLoadGameType classic]
-Proximity.lua [AllowLoadGameType classic]
+Proximity.lua [ExcludeLoadGameType standard]
 Flash.lua
 Countdown.lua
 Pull.lua

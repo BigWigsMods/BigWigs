@@ -85,7 +85,7 @@ Plugins\Nameplates.lua [AllowLoadGameType classic]
 Plugins\BossBlock.lua
 Plugins\InfoBox.lua
 Plugins\RaidIcon.lua [AllowLoadGameType classic]
-Plugins\Proximity.lua [AllowLoadGameType classic]
+Plugins\Proximity.lua [ExcludeLoadGameType standard]
 Plugins\Flash.lua
 Plugins\Countdown.lua
 Plugins\Pull.lua

@@ -2,7 +2,7 @@
 -- Module Declaration
 --
 
-local plugin, L = BigWigs:NewPlugin("Proximity") -- Classic only module
+local plugin, L = BigWigs:NewPlugin("Proximity")
 if not plugin then return end
 
 plugin.defaultDB = {
@@ -92,43 +92,30 @@ do
 			end
 		end
 
-		local expansion = GetServerExpansionLevel()
-		local items = BigWigsLoader.isClassic and {
-			[1] = expansion > 3 and 90175 or nil, -- Gin-Ji Knife Set (5.0)
-			[3] = expansion > 1 and 42732 or nil, -- Everfrost Razor (3.0)
-			[5] = expansion > 1 and 37727 or nil, -- Ruby Acorn (3.0)
-			[8] = 8149, -- Voodoo Charm
-			-- [9]  = CheckInteractDistance 3
+		local isRetail, isForever, isTBC, isWrath, isCata, isMists = BigWigsLoader.isRetail, BigWigsLoader.isForever, BigWigsLoader.isTBC, BigWigsLoader.isWrath, BigWigsLoader.isCata, BigWigsLoader.isMists
+		local items = {
+			[1] = (isRetail or isMists) and 90175 or nil, -- Gin-Ji Knife Set (MoP+)
+			[3] = (isRetail or isWrath or isCata or isMists) and 42732 or nil, -- Everfrost Razor (WotLK+)
+			[5] = (isRetail or isWrath or isCata or isMists) and 37727 or nil, -- Ruby Acorn (WotLK+)
+			[6] = isForever and 16114 or nil, -- Foreman's Blackjack (Forever)
+			[8] = isRetail and 63427 or 8149, -- Worgsaw (Retail), Voodoo Charm (Classic & Forever)
+			-- [9]  = CheckInteractDistance 3 (Classic)
 			-- [10] = CheckInteractDistance 2
-			[13] = expansion > 0 and 32321 or nil, -- Sparrowhawk Net (2.1)
-			[18] = 14530, -- Heavy Runecloth Bandage
+			[11] = isRetail and 33278 or nil, -- Burning Torch (Retail)
+			[13] = isForever and 21267 or (isRetail or isTBC or isWrath or isCata or isMists) and 32321 or nil, -- Toasting Goblet (Forever), Sparrowhawk Net (TBC+)
+			[18] = isRetail and 133940 or 14530, -- Silkweave Bandage (Retail), Heavy Runecloth Bandage (Classic & Forever)
 			[23] = 21519, -- Mistletoe
-			[28] = 13289, -- Egan's Blaster
+			[28] = isRetail and 31463 or 13289, -- Zezzak's Shard (Retail), Egan's Blaster (Classic & Forever)
 			-- [30] = CheckInteractDistance 4
-			[33] = 955, -- Scroll of Intellect
+			[33] = isRetail and 34191 or 955, -- Handful of Snowflakes (Retail), Scroll of Intellect (Classic & Forever)
 			[38] = 18904, -- Zorbin's Ultra-Shrinker
-			[43] = expansion > 0 and 34471 or nil, -- Vial of the Sunwell (2.4)
-			[48] = expansion > 0 and 32698 or nil, -- Wrangling Rope (2.1)
-			[53] = expansion > 4 and 116139 or nil, -- Haunting Memento (6.0)
-			[63] = expansion > 0 and 32825 or nil, -- Soul Cannon (2.1)
-		} or {
-			[1] = 90175, -- Gin-Ji Knife Set
-			[3] = 42732, -- Everfrost Razor
-			[5] = 37727, -- Ruby Acorn
-			[8] = 63427, -- Worgsaw
-			[11] = 33278, -- Burning Torch
-			[13] = 32321, -- Sparrowhawk Net
-			[18] = 133940, -- Silkweave Bandage
-			[23] = 21519, -- Mistletoe
-			[28] = 31463, -- Zezzak's Shard
-			[33] = 34191, -- Handful of Snowflakes
-			[38] = 18904, -- Zorbin's Ultra-Shrinker
-			[43] = 34471, -- Vial of the Sunwell
-			[48] = 32698, -- Wrangling Rope
-			[53] = 116139, -- Haunting Memento
-			[63] = 32825, -- Soul Cannon
-			[73] = 41265, -- Eyesore Blaster
-			[83] = 35278, -- Reinforced Net
+			[43] = isForever and 11562 or (isRetail or isTBC or isWrath or isCata or isMists) and 34471 or nil, -- Crystal Restore (Forever), Vial of the Sunwell (TBC+)
+			[48] = isForever and 221316 or (isRetail or isTBC or isWrath or isCata or isMists) and 32698 or nil, -- Premo's Poise-Demanding Uniform (Forever), Wrangling Rope (TBC+)
+			[53] = isForever and 274093 or isRetail and 116139 or nil, -- Glowing Kaleidoscope (Forever), Haunting Memento (WoD+)
+			[63] = (isRetail or isTBC or isWrath or isCata or isMists) and 32825 or nil, -- Soul Cannon (TBC+)
+			[73] = isRetail and 41265 or nil, -- Eyesore Blaster (Retail)
+			[83] = isRetail and 35278 or nil, -- Reinforced Net (Retail)
+			[103] = isForever and 23722 or nil, -- Permanent R.O.I.D.S. (Forever)
 		}
 		for range, item in next, items do
 			ranges[range] = function(unit)
@@ -152,14 +139,19 @@ do
 			activeRangeChecker = ranges[range]
 			return range
 		else
-			local closestRange = 80
+			local closestRange = nil
+			local maxRange = 0
 			for r in next, ranges do
-				if r > range and r < closestRange then
+				if r > maxRange then
+					maxRange = r
+				end
+				if r > range and (not closestRange or r < closestRange) then
 					closestRange = r
 				end
 			end
-			activeRangeChecker = ranges[closestRange]
-			return closestRange
+			local selectedRange = closestRange or maxRange
+			activeRangeChecker = ranges[selectedRange]
+			return selectedRange
 		end
 	end
 

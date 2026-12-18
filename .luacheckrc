@@ -182,7 +182,6 @@ files["Plugins/Nameplates.lua"].ignore = {
 }
 files["Plugins/Proximity.lua"].ignore = {
 	"113/GetNumGroupMembers",
-	"113/GetServerExpansionLevel", -- Classic support
 	"113/UnitInPhase", -- Classic support
 }
 files["Plugins/Pull.lua"].ignore = {
