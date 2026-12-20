@@ -92,31 +92,143 @@ do
 			end
 		end
 
-		local isRetail, isForever, isTBC, isWrath, isCata, isMists = BigWigsLoader.isRetail, BigWigsLoader.isForever, BigWigsLoader.isTBC, BigWigsLoader.isWrath, BigWigsLoader.isCata, BigWigsLoader.isMists
-		local items = {
-			[1] = (isRetail or isMists) and 90175 or nil, -- Gin-Ji Knife Set (MoP+)
-			[3] = (isRetail or isWrath or isCata or isMists) and 42732 or nil, -- Everfrost Razor (WotLK+)
-			[5] = (isRetail or isWrath or isCata or isMists) and 37727 or nil, -- Ruby Acorn (WotLK+)
-			[6] = isForever and 16114 or nil, -- Foreman's Blackjack (Forever)
-			[8] = isRetail and 63427 or 8149, -- Worgsaw (Retail), Voodoo Charm (Classic & Forever)
-			-- [9]  = CheckInteractDistance 3 (Classic)
-			-- [10] = CheckInteractDistance 2
-			[11] = isRetail and 33278 or nil, -- Burning Torch (Retail)
-			[13] = isForever and 21267 or (isRetail or isTBC or isWrath or isCata or isMists) and 32321 or nil, -- Toasting Goblet (Forever), Sparrowhawk Net (TBC+)
-			[18] = isRetail and 133940 or 14530, -- Silkweave Bandage (Retail), Heavy Runecloth Bandage (Classic & Forever)
-			[23] = 21519, -- Mistletoe
-			[28] = isRetail and 31463 or 13289, -- Zezzak's Shard (Retail), Egan's Blaster (Classic & Forever)
-			-- [30] = CheckInteractDistance 4
-			[33] = isRetail and 34191 or 955, -- Handful of Snowflakes (Retail), Scroll of Intellect (Classic & Forever)
-			[38] = 18904, -- Zorbin's Ultra-Shrinker
-			[43] = isForever and 11562 or (isRetail or isTBC or isWrath or isCata or isMists) and 34471 or nil, -- Crystal Restore (Forever), Vial of the Sunwell (TBC+)
-			[48] = isForever and 221316 or (isRetail or isTBC or isWrath or isCata or isMists) and 32698 or nil, -- Premo's Poise-Demanding Uniform (Forever), Wrangling Rope (TBC+)
-			[53] = isForever and 274093 or isRetail and 116139 or nil, -- Glowing Kaleidoscope (Forever), Haunting Memento (WoD+)
-			[63] = (isRetail or isTBC or isWrath or isCata or isMists) and 32825 or nil, -- Soul Cannon (TBC+)
-			[73] = isRetail and 41265 or nil, -- Eyesore Blaster (Retail)
-			[83] = isRetail and 35278 or nil, -- Reinforced Net (Retail)
-			[103] = isForever and 23722 or nil, -- Permanent R.O.I.D.S. (Forever)
-		}
+		-- Most items measure between player hitboxes, which adds 3 yd between two players (1.5 yd each).
+		-- Melee items (like Ruby Acorn and Foreman's Blackjack) use melee reach instead, which is 6 yd (+1 yd).
+		local items
+		if BigWigsLoader.isRetail then
+			items = {
+				[4] = 90175, -- Gin-Ji Knife Set (1 + 3)
+				[5] = 168948, -- Dried Kelp (2.5 + 3, real range is actually 5.5 yd)
+				[6] = 37727, -- Ruby Acorn (5 + 1, melee range)
+				[7] = 129055, -- Shoe Shine Kit (4 + 3)
+				[8] = 63427, -- Worgsaw (5 + 3)
+				[9] = 164766, -- Iwen's Enchanting Rod (6.5 + 3, real range is actually 9.5 yd)
+				-- [10] = CheckInteractDistance 2
+				[11] = 33278, -- Burning Torch (8 + 3)
+				[13] = 32321, -- Sparrowhawk Net (10 + 3)
+				[15] = 208068, -- Rotten Delicious (12 + 3)
+				[18] = 133940, -- Silkweave Bandage (15 + 3)
+				[23] = 21519, -- Mistletoe (20 + 3)
+				[28] = 31463, -- Zezzak's Shard (25 + 3)
+				-- [30] = CheckInteractDistance 4
+				[33] = 34191, -- Handful of Snowflakes (30 + 3)
+				[38] = 18904, -- Zorbin's Ultra-Shrinker (35 + 3)
+				[41] = 140786, -- Ley Spider Eggs (38 + 3)
+				[43] = 34471, -- Vial of the Sunwell (40 + 3)
+				[48] = 32698, -- Wrangling Rope (45 + 3)
+				[49] = 219320, -- Viscous Coaglam (46 + 3)
+				[53] = 116139, -- Haunting Memento (50 + 3)
+				[58] = 74637, -- Kiryn's Poison Vial (55 + 3)
+				[63] = 32825, -- Soul Cannon (60 + 3)
+				[73] = 41265, -- Eyesore Blaster (70 + 3)
+				[83] = 35278, -- Reinforced Net (80 + 3)
+				[93] = 133925, -- Fel Lash (90 + 3)
+				[103] = 41058, -- Hyldnir Harpoon (100 + 3)
+				[123] = 160988, -- Goblin Incendiary Rocket Launcher (120 + 3)
+				[153] = 46954, -- Flaming Spears (150 + 3)
+				[203] = 75208, -- Rancher's Lariat (200 + 3)
+			}
+		elseif BigWigsLoader.isForever then
+			items = {
+				[6] = 16114, -- Foreman's Blackjack (5 + 1, melee range)
+				[8] = 8149, -- Voodoo Charm (5 + 3)
+				-- [10] = CheckInteractDistance 2
+				[13] = 21267, -- Toasting Goblet (10 + 3)
+				[18] = 14530, -- Heavy Runecloth Bandage (15 + 3)
+				[23] = 21519, -- Mistletoe (20 + 3)
+				[28] = 13289, -- Egan's Blaster (25 + 3)
+				-- [30] = CheckInteractDistance 4
+				[33] = 955, -- Scroll of Intellect (30 + 3)
+				[38] = 18904, -- Zorbin's Ultra-Shrinker (35 + 3)
+				[43] = 11562, -- Crystal Restore (40 + 3)
+				[48] = 221316, -- Premo's Poise-Demanding Uniform (45 + 3)
+				[53] = 274093, -- Glowing Kaleidoscope (50 + 3)
+				[103] = 23722, -- Permanent R.O.I.D.S. (100 + 3)
+			}
+		elseif BigWigsLoader.isMists then
+			items = {
+				[1] = 90175, -- Gin-Ji Knife Set (1 yd base, unverified on Classic)
+				[3] = 42732, -- Everfrost Razor (3 yd base, unverified on Classic)
+				[5] = 37727, -- Ruby Acorn (5 yd melee base, unverified on Classic)
+				[8] = 8149, -- Voodoo Charm (5 + 3)
+				-- [9] = CheckInteractDistance 3
+				-- [10] = CheckInteractDistance 2
+				[13] = 32321, -- Sparrowhawk Net (10 + 3)
+				[18] = 14530, -- Heavy Runecloth Bandage (15 + 3)
+				[23] = 21519, -- Mistletoe (20 + 3)
+				[28] = 13289, -- Egan's Blaster (25 + 3)
+				-- [30] = CheckInteractDistance 4
+				[33] = 955, -- Scroll of Intellect (30 + 3)
+				[38] = 18904, -- Zorbin's Ultra-Shrinker (35 + 3)
+				[43] = 34471, -- Vial of the Sunwell (40 + 3)
+				[48] = 32698, -- Wrangling Rope (45 + 3)
+				[63] = 32825, -- Soul Cannon (60 + 3)
+			}
+		elseif BigWigsLoader.isCata then
+			items = {
+				[3] = 42732, -- Everfrost Razor (3 yd base, unverified on Classic)
+				[5] = 37727, -- Ruby Acorn (5 yd melee base, unverified on Classic)
+				[8] = 8149, -- Voodoo Charm (5 + 3)
+				-- [9] = CheckInteractDistance 3
+				-- [10] = CheckInteractDistance 2
+				[13] = 32321, -- Sparrowhawk Net (10 + 3)
+				[18] = 14530, -- Heavy Runecloth Bandage (15 + 3)
+				[23] = 21519, -- Mistletoe (20 + 3)
+				[28] = 13289, -- Egan's Blaster (25 + 3)
+				-- [30] = CheckInteractDistance 4
+				[33] = 955, -- Scroll of Intellect (30 + 3)
+				[38] = 18904, -- Zorbin's Ultra-Shrinker (35 + 3)
+				[43] = 34471, -- Vial of the Sunwell (40 + 3)
+				[48] = 32698, -- Wrangling Rope (45 + 3)
+				[63] = 32825, -- Soul Cannon (60 + 3)
+			}
+		elseif BigWigsLoader.isWrath then
+			items = {
+				[3] = 42732, -- Everfrost Razor (3 yd base, unverified on Classic)
+				[5] = 37727, -- Ruby Acorn (5 yd melee base, unverified on Classic)
+				[8] = 8149, -- Voodoo Charm (5 + 3)
+				-- [9] = CheckInteractDistance 3
+				-- [10] = CheckInteractDistance 2
+				[13] = 32321, -- Sparrowhawk Net (10 + 3)
+				[18] = 14530, -- Heavy Runecloth Bandage (15 + 3)
+				[23] = 21519, -- Mistletoe (20 + 3)
+				[28] = 13289, -- Egan's Blaster (25 + 3)
+				-- [30] = CheckInteractDistance 4
+				[33] = 955, -- Scroll of Intellect (30 + 3)
+				[38] = 18904, -- Zorbin's Ultra-Shrinker (35 + 3)
+				[43] = 34471, -- Vial of the Sunwell (40 + 3)
+				[48] = 32698, -- Wrangling Rope (45 + 3)
+				[63] = 32825, -- Soul Cannon (60 + 3)
+			}
+		elseif BigWigsLoader.isTBC then
+			items = {
+				[8] = 8149, -- Voodoo Charm (5 + 3)
+				-- [9] = CheckInteractDistance 3
+				-- [10] = CheckInteractDistance 2
+				[13] = 32321, -- Sparrowhawk Net (10 + 3)
+				[18] = 14530, -- Heavy Runecloth Bandage (15 + 3)
+				[23] = 21519, -- Mistletoe (20 + 3)
+				[28] = 13289, -- Egan's Blaster (25 + 3)
+				-- [30] = CheckInteractDistance 4
+				[33] = 955, -- Scroll of Intellect (30 + 3)
+				[38] = 18904, -- Zorbin's Ultra-Shrinker (35 + 3)
+				[43] = 34471, -- Vial of the Sunwell (40 + 3)
+				[48] = 32698, -- Wrangling Rope (45 + 3)
+				[63] = 32825, -- Soul Cannon (60 + 3)
+			}
+		else -- Vanilla
+			items = {
+				[8] = 8149, -- Voodoo Charm (5 + 3)
+				-- [9] = CheckInteractDistance 3
+				-- [10] = CheckInteractDistance 2
+				[18] = 14530, -- Heavy Runecloth Bandage (15 + 3)
+				[23] = 21519, -- Mistletoe (20 + 3)
+				[28] = 13289, -- Egan's Blaster (25 + 3)
+				-- [30] = CheckInteractDistance 4
+				[33] = 955, -- Scroll of Intellect (30 + 3)
+				[38] = 18904, -- Zorbin's Ultra-Shrinker (35 + 3)
+			}
+		end
 		for range, item in next, items do
 			ranges[range] = function(unit)
 				return IsItemInRange(item, unit)
