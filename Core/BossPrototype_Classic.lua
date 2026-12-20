@@ -2776,6 +2776,28 @@ function boss:UnitGUID(unit)
 end
 
 do
+	local UnitCastingInfo = UnitCastingInfo
+	--- Get the castBarID of a unit's current spell cast.
+	-- @string unit unit token or name
+	-- @return castBarID the castBarID of the unit's current cast, or nil
+	function boss:UnitCastBarID(unit)
+		local _, _, _, _, _, _, _, _, _, castBarID = UnitCastingInfo(unit)
+		return castBarID
+	end
+end
+
+do
+	local UnitChannelInfo = UnitChannelInfo
+	--- Get the castBarID of a unit's current channeled spell.
+	-- @string unit unit token or name
+	-- @return castBarID the castBarID of the unit's current channel, or nil
+	function boss:UnitChannelBarID(unit)
+		local _, _, _, _, _, _, _, _, _, _, castBarID = UnitChannelInfo(unit)
+		return castBarID
+	end
+end
+
+do
 	local rangeToItemTable
 	do
 		local listOfAvailableRanges = {}
@@ -2814,7 +2836,7 @@ do
 			--65
 			[70] = (isRetail or isWrath or isCata or isMists) and 41265 or nil, -- Eyesore Blaster (WotlK+)
 			[75] = isRetail and 185949 or nil, -- Korayn's Spear (Shadowlands+)
-			[80] = (isRetail or isTBC or isWrath or isCata or isMists) and 28131 or nil, -- Reaver Buster Launcher (TBC+)
+			[80] = isTBC and 28131 or (isRetail or isWrath or isCata or isMists) and 35278 or nil, -- Reaver Buster Launcher (TBC), Reinforced Net (WotlK+)
 			--85
 			[90] = isRetail and 133925 or nil, -- Fel Lash (Legion+)
 			--95
@@ -3253,6 +3275,47 @@ do
 				return partyTargetList, num > 1 and (42 + num) or 43
 			end
 		end
+	end
+
+	do
+		local raidGroupTargetList = {
+			"raid1target", "raid2target", "raid3target", "raid4target", "raid5target", "raid6target", "raid7target", "raid8target", "raid9target", "raid10target",
+			"raid11target", "raid12target", "raid13target", "raid14target", "raid15target", "raid16target", "raid17target", "raid18target", "raid19target", "raid20target",
+			"raid21target", "raid22target", "raid23target", "raid24target", "raid25target", "raid26target", "raid27target", "raid28target", "raid29target", "raid30target",
+			"raid31target", "raid32target", "raid33target", "raid34target", "raid35target", "raid36target", "raid37target", "raid38target", "raid39target", "raid40target",
+		}
+		local partyGroupTargetList = {"party1target", "party2target", "party3target", "party4target"}
+		--- Get a list of group member target unit tokens and the active count to scan.
+		-- @return indexed table of unit tokens
+		-- @return number count of active tokens in the list
+		function boss:GetGroupTargetList()
+			local num = GetNumGroupMembers()
+			if IsInRaid() then
+				return raidGroupTargetList, num
+			else
+				return partyGroupTargetList, num > 1 and (num - 1) or 0
+			end
+		end
+	end
+end
+
+do
+	local groupUnitToTarget = {
+		raid1 = "raid1target", raid2 = "raid2target", raid3 = "raid3target", raid4 = "raid4target", raid5 = "raid5target",
+		raid6 = "raid6target", raid7 = "raid7target", raid8 = "raid8target", raid9 = "raid9target", raid10 = "raid10target",
+		raid11 = "raid11target", raid12 = "raid12target", raid13 = "raid13target", raid14 = "raid14target", raid15 = "raid15target",
+		raid16 = "raid16target", raid17 = "raid17target", raid18 = "raid18target", raid19 = "raid19target", raid20 = "raid20target",
+		raid21 = "raid21target", raid22 = "raid22target", raid23 = "raid23target", raid24 = "raid24target", raid25 = "raid25target",
+		raid26 = "raid26target", raid27 = "raid27target", raid28 = "raid28target", raid29 = "raid29target", raid30 = "raid30target",
+		raid31 = "raid31target", raid32 = "raid32target", raid33 = "raid33target", raid34 = "raid34target", raid35 = "raid35target",
+		raid36 = "raid36target", raid37 = "raid37target", raid38 = "raid38target", raid39 = "raid39target", raid40 = "raid40target",
+		party1 = "party1target", party2 = "party2target", party3 = "party3target", party4 = "party4target",
+	}
+	--- Get the target unit token for a group member unit token (raid1-raid40, party1-party4).
+	-- @string unit group unit token
+	-- @return string target unit token, or nil if unit is not a group member token
+	function boss:GetGroupUnitTarget(unit)
+		return groupUnitToTarget[unit]
 	end
 end
 
