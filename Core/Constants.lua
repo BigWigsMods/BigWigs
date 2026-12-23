@@ -218,27 +218,27 @@ function BigWigs:GetBossOptionDetails(module, option)
 			end
 
 			-- Description
-			local desc = GetSpellDescription(option)
-			if not desc then
-				if IsSpellDataCached(option) then
-					BigWigs:Error(("Option %q in module %q has no spell description."):format(option, module.moduleName))
-					desc = option
+			local desc = moduleLocale[option .. "_desc"]
+			if desc then
+				if type(desc) == "number" then
+					desc = replaceIdWithDescription(desc)
 				else
-					desc = ""
+					desc = gsub(desc, "{(%-?%d-)}", replaceIdWithDescription) -- Allow embedding an id in a string.
+					desc = gsub(desc, "{focus}", CL.focus_only) -- Allow embedding the focus prefix.
 				end
+				desc = gsub(desc, "{rt(%d)}", "|T13700%1:15|t")
 			else
-				desc = desc:gsub("[\r\n]+$", "") -- Remove stray CR+LF for e.g. 299250 spells that show another spell in their tooltip which isn't part of GetSpellDescription
-			end
-			local descriptionReplacement = moduleLocale[option .. "_desc"]
-			if descriptionReplacement then
-				if type(descriptionReplacement) == "number" then
-					descriptionReplacement = replaceIdWithDescription(descriptionReplacement)
+				desc = GetSpellDescription(option)
+				if not desc then
+					if IsSpellDataCached(option) then
+						BigWigs:Error(("Option %q in module %q has no spell description."):format(option, module.moduleName))
+						desc = option
+					else
+						desc = ""
+					end
 				else
-					descriptionReplacement = gsub(descriptionReplacement, "{(%-?%d-)}", replaceIdWithDescription) -- Allow embedding an id in a string.
-					descriptionReplacement = gsub(descriptionReplacement, "{focus}", CL.focus_only) -- Allow embedding the focus prefix.
+					desc = desc:gsub("[\r\n]+$", "") -- Remove stray CR+LF for e.g. 299250 spells that show another spell in their tooltip which isn't part of GetSpellDescription
 				end
-				descriptionReplacement = gsub(descriptionReplacement, "{rt(%d)}", "|T13700%1:15|t")
-				desc = descriptionReplacement
 			end
 
 			-- Icon
