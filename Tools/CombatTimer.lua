@@ -59,6 +59,7 @@ do
 		anyCombatFontName = fontName,
 		anyCombatFontSize = 16,
 		anyCombatMonochrome = false,
+		anyCombatSlugRendering = false,
 		anyCombatOutline = "OUTLINE",
 		anyCombatAlign = "CENTER",
 		anyCombatColor = {1, 1, 1, 1},
@@ -88,6 +89,7 @@ do
 		bossCombatFontName = fontName,
 		bossCombatFontSize = 16,
 		bossCombatMonochrome = false,
+		bossCombatSlugRendering = false,
 		bossCombatOutline = "OUTLINE",
 		bossCombatAlign = "CENTER",
 		bossCombatColor = {1, 1, 1, 1},
@@ -116,6 +118,7 @@ do
 		bossStagesFontName = fontName,
 		bossStagesFontSize = 16,
 		bossStagesMonochrome = false,
+		bossStagesSlugRendering = false,
 		bossStagesOutline = "OUTLINE",
 		bossStagesAlign = "CENTER",
 		bossStagesColor = {1, 1, 1, 1},
@@ -339,6 +342,7 @@ do
 		db.profile[prefix .. "Outline"] = defaults[prefix .. "Outline"]
 		db.profile[prefix .. "FontSize"] = defaults[prefix .. "FontSize"]
 		db.profile[prefix .. "Monochrome"] = defaults[prefix .. "Monochrome"]
+		db.profile[prefix .. "SlugRendering"] = defaults[prefix .. "SlugRendering"]
 		db.profile[prefix .. "Align"] = defaults[prefix .. "Align"]
 		db.profile[prefix .. "BorderName"] = defaults[prefix .. "BorderName"]
 		db.profile[prefix .. "BackgroundName"] = defaults[prefix .. "BackgroundName"]
@@ -498,6 +502,13 @@ do
 			flags = "MONOCHROME"
 		elseif outline ~= "NONE" then
 			flags = outline
+		end
+		if db.profile[prefix .. "SlugRendering"] then
+			if not flags then
+				flags = "SLUG"
+			else
+				flags = flags .. ",SLUG"
+			end
 		end
 		self.text:SetFont(LibSharedMedia:Fetch("font", db.profile[prefix .. "FontName"]), db.profile[prefix .. "FontSize"], flags)
 		self:UpdateFormat()
@@ -1628,7 +1639,6 @@ BigWigsAPI.RegisterToolOptions("CombatTimer", function()
 							name = L.fontSize,
 							desc = L.fontSizeDesc,
 							order = 5,
-							width = 2,
 							softMax = 100, max = 200, min = ProfileUtils.MinimumFontSize, step = 1,
 							disabled = IsTimerDisabled,
 						},
@@ -1639,19 +1649,26 @@ BigWigsAPI.RegisterToolOptions("CombatTimer", function()
 							order = 6,
 							disabled = IsTimerDisabled,
 						},
+						[prefix .. "SlugRendering"] = {
+							type = "toggle",
+							name = L.slugRendering,
+							desc = L.slugRenderingDesc,
+							order = 7,
+							disabled = IsTimerDisabled,
+						},
 						[prefix .. "Align"] = {
 							type = "select",
 							name = L.align,
 							values = alignValues,
 							sorting = alignSorting,
 							style = "radio",
-							order = 7,
+							order = 8,
 							disabled = IsTimerDisabled,
 						},
 						[prefix .. "BorderName"] = {
 							type = "select",
 							name = L.borderName,
-							order = 8,
+							order = 9,
 							values = borderList,
 							get = GetBorderName,
 							set = SetBorderName,
@@ -1661,7 +1678,7 @@ BigWigsAPI.RegisterToolOptions("CombatTimer", function()
 						[prefix .. "BackgroundName"] = {
 							type = "select",
 							name = L.background,
-							order = 9,
+							order = 10,
 							values = backgroundList,
 							get = GetBackgroundName,
 							set = SetBackgroundName,
@@ -1671,7 +1688,7 @@ BigWigsAPI.RegisterToolOptions("CombatTimer", function()
 						[prefix .. "BorderSize"] = {
 							type = "range",
 							name = L.borderSize,
-							order = 10,
+							order = 11,
 							min = 1,
 							max = 32,
 							step = 1,
@@ -1681,7 +1698,7 @@ BigWigsAPI.RegisterToolOptions("CombatTimer", function()
 						[prefix .. "BorderOffset"] = {
 							type = "range",
 							name = L.borderOffset,
-							order = 11,
+							order = 12,
 							min = 0,
 							max = 32,
 							step = 1,
@@ -1691,14 +1708,14 @@ BigWigsAPI.RegisterToolOptions("CombatTimer", function()
 						resetHeader = {
 							type = "header",
 							name = "",
-							order = 12,
+							order = 13,
 						},
 						reset = {
 							type = "execute",
 							name = L.reset,
 							desc = L.resetDesc,
 							func = ResetGeneralFunc,
-							order = 13,
+							order = 14,
 							disabled = IsTimerDisabled,
 						},
 						resetAll = {
@@ -1706,7 +1723,7 @@ BigWigsAPI.RegisterToolOptions("CombatTimer", function()
 							name = L.resetAll,
 							desc = L.resetAllDesc:format(name),
 							func = ResetTimerFunc,
-							order = 14,
+							order = 15,
 							disabled = IsTimerDisabled,
 						},
 					},

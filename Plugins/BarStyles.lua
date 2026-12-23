@@ -19,6 +19,7 @@ do
 		--fontSizeEmphasized = 13,
 		--fontOutline = "NONE",
 		--monochrome = false,
+		--slugRendering = false,
 		--borderName = "None",
 		--borderColor = { 0, 0, 0, 1 },
 		--borderOffset = 0,

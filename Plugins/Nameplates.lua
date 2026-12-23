@@ -122,6 +122,7 @@ local iconDefaults = {
 	iconFontColor = {1, 1, 1, 1},
 	iconFontOutline = "OUTLINE",
 	iconFontMonochrome = false,
+	iconFontSlugRendering = false,
 	iconCooldownEdge = true,
 	iconCooldownSwipe = true,
 	iconCooldownInverse = false,
@@ -165,6 +166,7 @@ local textDefaults = {
 	textFontColor = {1, 1, 1, 1},
 	textOutline = "THICKOUTLINE",
 	textMonochrome = false,
+	textSlugRendering = false,
 	textUppercase = true,
 }
 
@@ -404,6 +406,13 @@ local function getTextFrame()
 		elseif db.textOutline ~= "NONE" then
 			flags = db.textOutline
 		end
+		if db.textSlugRendering then
+			if not flags then
+				flags = "SLUG"
+			else
+				flags = flags .. ",SLUG"
+			end
+		end
 		self.fontString:SetFont(LibSharedMedia:Fetch(FONT, db.textFontName), db.textFontSize, flags)
 		self.fontString:SetTextColor(db.textFontColor[1], db.textFontColor[2], db.textFontColor[3], db.textFontColor[4])
 		local w, h = self.fontString:GetWidth(), self.fontString:GetHeight()
@@ -472,6 +481,13 @@ local function iconLoop(updater)
 				flags = "MONOCHROME"
 			elseif db.iconFontOutline ~= "NONE" then
 				flags = db.iconFontOutline
+			end
+			if db.iconFontSlugRendering then
+				if not flags then
+					flags = "SLUG"
+				else
+					flags = flags .. ",SLUG"
+				end
 			end
 			iconFrame.countdownNumber:SetFont(LibSharedMedia:Fetch(FONT, db.iconFontName), db.iconEmphasizeFontSize, flags)
 			iconFrame.countdownNumber:SetTextColor(db.iconEmphasizeFontColor[1], db.iconEmphasizeFontColor[2], db.iconEmphasizeFontColor[3], db.iconEmphasizeFontColor[4])
@@ -581,6 +597,13 @@ local function getIconFrame()
 					flags = "MONOCHROME"
 				elseif db.iconFontOutline ~= "NONE" then
 					flags = db.iconFontOutline
+				end
+				if db.iconFontSlugRendering then
+					if not flags then
+						flags = "SLUG"
+					else
+						flags = flags .. ",SLUG"
+					end
 				end
 
 				local timeToDisplay = math.ceil(remaining)
@@ -1217,22 +1240,29 @@ do
 								order = 9,
 								disabled = checkCooldownTimerDisabled,
 							},
+							iconFontSlugRendering = {
+								type = "toggle",
+								name = L.slugRendering,
+								desc = L.slugRenderingDesc,
+								order = 10,
+								disabled = checkCooldownTimerDisabled,
+							},
 							emphasizeHeader = {
 								type = "header",
 								name = L.emphasize,
-								order = 10,
+								order = 11,
 							},
 							emphasizeHeading = {
 								type = "description",
 								name = L.cooldownEmphasizeHeader,
-								order = 11,
+								order = 12,
 								width = "full",
 								fontSize = "medium",
 							},
 							iconEmphasizeTime = {
 								type = "range",
 								name = L.emphasizeAt,
-								order = 12,
+								order = 13,
 								min = 0,
 								max = 12,
 								step = 1,
@@ -1250,14 +1280,14 @@ do
 									db.iconEmphasizeFontColor = {r, g, b, a}
 									resetNameplates()
 								end,
-								order = 13,
+								order = 14,
 								disabled = function() return db.iconEmphasizeTime == 0 or not db.iconCooldownNumbers end,
 							},
 							iconEmphasizeFontSize = {
 								type = "range",
 								name = L.fontSize,
 								desc = L.fontSizeDesc,
-								order = 14,
+								order = 15,
 								softMax = 100, max = 200, min = 6, step = 1,
 								disabled = function() return db.iconEmphasizeTime == 0 or not db.iconCooldownNumbers end,
 							},
@@ -1627,6 +1657,12 @@ do
 								return true
 							end
 						end,
+					},
+					textSlugRendering = {
+						type = "toggle",
+						name = L.slugRendering,
+						desc = L.slugRenderingDesc,
+						order = 28,
 					},
 					resetHeader = {
 						type = "header",

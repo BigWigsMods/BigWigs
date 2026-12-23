@@ -74,6 +74,7 @@ do
 		fontSizeEmph = 13,
 		texture = "BantoBar",
 		monochrome = false,
+		slugRendering = false,
 		outline = "NONE",
 		growup = false,
 		text = true,
@@ -578,6 +579,13 @@ do
 			flags = "MONOCHROME"
 		elseif db.outline ~= "NONE" then
 			flags = db.outline
+		end
+		if db.slugRendering then
+			if not flags then
+				flags = "SLUG"
+			else
+				flags = flags .. ",SLUG"
+			end
 		end
 		local font = LibSharedMedia:Fetch(FONT, db.fontName)
 		local texture = LibSharedMedia:Fetch(STATUSBAR, db.texture)
@@ -1099,6 +1107,11 @@ do
 								else
 									db.monochrome = plugin.defaultDB.monochrome
 								end
+								if type(style.slugRendering) == "boolean" then
+									db.slugRendering = style.slugRendering
+								else
+									db.slugRendering = plugin.defaultDB.slugRendering
+								end
 								if type(style.fill) == "boolean" then
 									db.fill = style.fill
 								else
@@ -1511,7 +1524,7 @@ do
 						type = "select",
 						name = L.font,
 						order = 1,
-						width = 1,
+						width = 2,
 						values = LibSharedMedia:List(FONT),
 						itemControl = "DDI-Font",
 						get = function()
@@ -1541,30 +1554,37 @@ do
 						name = L.monochrome,
 						desc = L.monochromeDesc,
 						order = 3,
-						width = 1,
+						width = 1.5,
+					},
+					slugRendering = {
+						type = "toggle",
+						name = L.slugRendering,
+						desc = L.slugRenderingDesc,
+						order = 4,
+						width = 1.5,
 					},
 					textSpacer = {
 						type = "description",
 						name = "\n\n",
-						order = 4,
+						order = 5,
 						width = "full",
 					},
 					textHeader = {
 						type = "header",
 						name = L.text,
-						order = 5,
+						order = 6,
 					},
 					text = {
 						type = "toggle",
 						name = L.text,
 						desc = L.textDesc,
-						order = 6,
+						order = 7,
 						width = 1.5,
 					},
 					alignText = {
 						type = "select",
 						name = L.alignText,
-						order = 7,
+						order = 8,
 						width = 1.5,
 						values = {
 							LEFT = L.LEFT,
@@ -1582,7 +1602,7 @@ do
 						type = "range",
 						name = L.positionX,
 						desc = L.positionDesc,
-						order = 8,
+						order = 9,
 						width = 1.5,
 						min = -100,
 						max = 100,
@@ -1593,7 +1613,7 @@ do
 						type = "range",
 						name = L.positionY,
 						desc = L.positionDesc,
-						order = 9,
+						order = 10,
 						width = 1.5,
 						min = -100,
 						max = 100,
@@ -1603,25 +1623,25 @@ do
 					timeSpacer = {
 						type = "description",
 						name = "\n\n",
-						order = 10,
+						order = 11,
 						width = "full",
 					},
 					timeHeader = {
 						type = "header",
 						name = L.time,
-						order = 11,
+						order = 12,
 					},
 					time = {
 						type = "toggle",
 						name = L.time,
 						desc = L.timeDesc,
-						order = 12,
+						order = 13,
 						width = 1.5,
 					},
 					alignTime = {
 						type = "select",
 						name = L.alignTime,
-						order = 13,
+						order = 14,
 						width = 1.5,
 						values = {
 							LEFT = L.LEFT,
@@ -1639,7 +1659,7 @@ do
 						type = "range",
 						name = L.positionX,
 						desc = L.positionDesc,
-						order = 14,
+						order = 15,
 						width = 1.5,
 						min = -100,
 						max = 100,
@@ -1650,7 +1670,7 @@ do
 						type = "range",
 						name = L.positionY,
 						desc = L.positionDesc,
-						order = 15,
+						order = 16,
 						width = 1.5,
 						min = -100,
 						max = 100,
@@ -1661,7 +1681,7 @@ do
 						type = "range",
 						name = L.cooldownDecimalsThreshold,
 						desc = L.cooldownDecimalsThresholdDesc,
-						order = 16,
+						order = 17,
 						width = 3,
 						min = 0,
 						max = 60,
@@ -1671,13 +1691,13 @@ do
 					resetSpacer = {
 						type = "description",
 						name = "\n\n",
-						order = 17,
+						order = 18,
 						width = "full",
 					},
 					resetHeader = {
 						type = "header",
 						name = "",
-						order = 18,
+						order = 19,
 					},
 					reset = {
 						type = "execute",
@@ -1687,6 +1707,7 @@ do
 							db.fontName = plugin.defaultDB.fontName
 							db.outline = plugin.defaultDB.outline
 							db.monochrome = plugin.defaultDB.monochrome
+							db.slugRendering = plugin.defaultDB.slugRendering
 							db.text = plugin.defaultDB.text
 							db.alignText = plugin.defaultDB.alignText
 							db.textOffsetX = plugin.defaultDB.textOffsetX
@@ -1698,7 +1719,7 @@ do
 							db.timeDecimals = plugin.defaultDB.timeDecimals
 							updateProfile()
 						end,
-						order = 19,
+						order = 20,
 					},
 				},
 			},
@@ -3142,6 +3163,13 @@ do
 		elseif db.outline ~= "NONE" then
 			flags = db.outline
 		end
+		if db.slugRendering then
+			if not flags then
+				flags = "SLUG"
+			else
+				flags = flags .. ",SLUG"
+			end
+		end
 		local f = LibSharedMedia:Fetch(FONT, db.fontName)
 		bar:SetFont(f, db.fontSize, flags)
 		bar:Set("bigwigs:module", module)
@@ -3364,6 +3392,13 @@ function plugin:SetBarExpiring(bar, freshBar)
 		flags = "MONOCHROME"
 	elseif db.outline ~= "NONE" then
 		flags = db.outline
+	end
+	if db.slugRendering then
+		if not flags then
+			flags = "SLUG"
+		else
+			flags = flags .. ",SLUG"
+		end
 	end
 	local f = LibSharedMedia:Fetch(FONT, db.fontName)
 	bar:SetFont(f, db.fontSizeEmph, flags)

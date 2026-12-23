@@ -49,6 +49,7 @@ do
 		instanceKeysFontName = fontName,
 		instanceKeysFontSize = 16,
 		instanceKeysMonochrome = false,
+		instanceKeysSlugRendering = false,
 		instanceKeysGrowUpwards = false,
 		instanceKeysOutline = "OUTLINE",
 		instanceKeysAlign = "CENTER",
@@ -249,6 +250,7 @@ do
 		db.profile.instanceKeysFontName = defaults.instanceKeysFontName
 		db.profile.instanceKeysFontSize = defaults.instanceKeysFontSize
 		db.profile.instanceKeysMonochrome = defaults.instanceKeysMonochrome
+		db.profile.instanceKeysSlugRendering = defaults.instanceKeysSlugRendering
 		db.profile.instanceKeysGrowUpwards = defaults.instanceKeysGrowUpwards
 		db.profile.instanceKeysOutline = defaults.instanceKeysOutline
 		db.profile.instanceKeysAlign = defaults.instanceKeysAlign
@@ -2244,6 +2246,13 @@ do
 		elseif db.profile.instanceKeysOutline ~= "NONE" then
 			fontFlags = db.profile.instanceKeysOutline
 		end
+		if db.profile.instanceKeysSlugRendering then
+			if not fontFlags then
+				fontFlags = "SLUG"
+			else
+				fontFlags = fontFlags .. ",SLUG"
+			end
+		end
 		header:SetFont(LibSharedMedia:Fetch("font", db.profile.instanceKeysFontName), db.profile.instanceKeysFontSize, fontFlags)
 		for i = 1, 5 do
 			instanceKeysWidgets.playerListText[i]:SetFont(LibSharedMedia:Fetch("font", db.profile.instanceKeysFontName), db.profile.instanceKeysFontSize, fontFlags)
@@ -2729,6 +2738,13 @@ do
 		elseif db.profile.instanceKeysOutline ~= "NONE" then
 			fontFlags = db.profile.instanceKeysOutline
 		end
+		if db.profile.instanceKeysSlugRendering then
+			if not fontFlags then
+				fontFlags = "SLUG"
+			else
+				fontFlags = fontFlags .. ",SLUG"
+			end
+		end
 
 		instanceKeysWidgets.header:SetJustifyH(db.profile.instanceKeysAlign)
 		instanceKeysWidgets.header:ClearAllPoints()
@@ -2998,7 +3014,6 @@ do
 								name = L.fontSize,
 								desc = L.fontSizeDesc,
 								order = 5,
-								width = 2,
 								softMax = 100, max = 200, min = 14, step = 1,
 							},
 							instanceKeysMonochrome = {
@@ -3006,6 +3021,12 @@ do
 								name = L.monochrome,
 								desc = L.monochromeDesc,
 								order = 6,
+							},
+							instanceKeysSlugRendering = {
+								type = "toggle",
+								name = L.slugRendering,
+								desc = L.slugRenderingDesc,
+								order = 7,
 							},
 							instanceKeysAlign = {
 								type = "select",
@@ -3016,7 +3037,7 @@ do
 									L.RIGHT,
 								},
 								style = "radio",
-								order = 7,
+								order = 8,
 								get = function() return db.profile.instanceKeysAlign == "LEFT" and 1 or db.profile.instanceKeysAlign == "RIGHT" and 3 or 2 end,
 								set = function(_, value)
 									db.profile.instanceKeysAlign = value == 1 and "LEFT" or value == 3 and "RIGHT" or "CENTER"
@@ -3029,25 +3050,25 @@ do
 								get = GetColor,
 								set = UpdateColorAndWidgets,
 								hasAlpha = true,
-								order = 8,
+								order = 9,
 							},
 							instanceKeysGrowUpwards = {
 								type = "toggle",
 								name = L.growingUpwards,
 								desc = L.growingUpwardsDesc,
-								order = 9,
+								order = 10,
 							},
 							extrasHeader = {
 								type = "header",
 								name = "",
-								order = 10,
+								order = 11,
 							},
 							instanceKeysShowAllPlayers = {
 								type = "toggle",
 								name = L.instanceKeysShowAll,
 								desc = L.instanceKeysShowAllDesc,
 								width = 2,
-								order = 11,
+								order = 12,
 								set = function(info, value)
 									local key = info[#info]
 									db.profile[key] = value
@@ -3067,14 +3088,14 @@ do
 								get = GetColor,
 								set = UpdateColorAndWidgets,
 								hasAlpha = true,
-								order = 12,
+								order = 13,
 								disabled = function() return not db.profile.instanceKeysShowAllPlayers end,
 							},
 							instanceKeysShowDungeonEnd = {
 								type = "toggle",
 								name = L.keystoneAutoShowEndOfRun,
 								desc = L.instanceKeysEndOfRunDesc,
-								order = 13,
+								order = 14,
 								width = "full",
 							},
 							instanceKeysHideTitle = {
@@ -3082,13 +3103,13 @@ do
 								name = L.instanceKeysHideTitle,
 								desc = L.instanceKeysHideTitleDesc,
 								set = UpdateSettingsAndWidgets,
-								order = 14,
+								order = 15,
 								width = "full",
 							},
 							resetHeader = {
 								type = "header",
 								name = "",
-								order = 15,
+								order = 16,
 							},
 							reset = {
 								type = "execute",
@@ -3102,7 +3123,7 @@ do
 										LibKeystoneRequest("PARTY")
 									end
 								end,
-								order = 16,
+								order = 17,
 							},
 						},
 					},

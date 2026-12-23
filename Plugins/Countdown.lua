@@ -50,6 +50,7 @@ plugin.defaultDB = {
 	outline = "THICKOUTLINE",
 	fontSize = 48,
 	monochrome = false,
+	slugRendering = false,
 	fontColor = { r = 1, g = 0, b = 0 },
 	voice = defaultVoice,
 	countdownTime = 5,
@@ -65,6 +66,13 @@ local function UpdateFont()
 		flags = "MONOCHROME"
 	elseif plugin.db.profile.outline ~= "NONE" then
 		flags = plugin.db.profile.outline
+	end
+	if plugin.db.profile.slugRendering then
+		if not flags then
+			flags = "SLUG"
+		else
+			flags = flags .. ",SLUG"
+		end
 	end
 	countdownText:SetFont(LibSharedMedia:Fetch(FONT, plugin.db.profile.fontName), plugin.db.profile.fontSize, flags)
 	countdownText:SetTextColor(plugin.db.profile.fontColor.r, plugin.db.profile.fontColor.g, plugin.db.profile.fontColor.b)
@@ -389,10 +397,17 @@ do
 						order = 14,
 						disabled = checkTextDisabled,
 					},
+					slugRendering = {
+						type = "toggle",
+						name = L.slugRendering,
+						desc = L.slugRenderingDesc,
+						order = 15,
+						disabled = checkTextDisabled,
+					},
 					resetHeader = {
 						type = "header",
 						name = "",
-						order = 15,
+						order = 16,
 					},
 					reset = {
 						type = "execute",
@@ -404,14 +419,14 @@ do
 							plugin.db.profile.bossCountdowns = restoreCountdowns
 							updateProfile()
 						end,
-						order = 16,
+						order = 17,
 					},
 					resetAll = {
 						type = "execute",
 						name = L.resetAll,
 						desc = L.resetAllCountdownDesc,
 						func = function() plugin.db:ResetProfile() updateProfile() end,
-						order = 17,
+						order = 18,
 					},
 				},
 			},
