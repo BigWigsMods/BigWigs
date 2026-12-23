@@ -643,14 +643,19 @@ do
 					-- tbl.title is "New Talent Point Available" / "New Hero Talent Point Available"
 					-- tbl.subtitle is "Your power increased!"
 					if levelUpTbl then -- We merge this into the level up toast...
-						levelUpTbl.subtitle = CL.other:format(levelUpTbl.title, tbl.title) -- Combine, without uppercase
-						levelUpTbl.title = nil
-						levelUpTbl.iconFileID = tbl.iconFileID
+						if levelUpTbl.title then -- Only keep the first talent point toast if multiple arrive within the timer duration
+							levelUpTbl.subtitle = CL.other:format(levelUpTbl.title, tbl.title) -- Combine, without uppercase
+							levelUpTbl.title = nil
+							levelUpTbl.iconFileID = tbl.iconFileID
+						end
 					else -- ...unless there was no level up toast
 						tbl.bwDuration = 4.5
+						local title = tbl.title
+						tbl.title = nil
+						levelUpTbl = tbl
 						self:SimpleTimer(function()
-							tbl.subtitle = CL.other:format(L.playerLevel:format(UnitLevel("player") or 0), tbl.title) -- Combine, without uppercase
-							tbl.title = nil
+							levelUpTbl = nil
+							tbl.subtitle = CL.other:format(L.playerLevel:format(UnitLevel("player") or 0), title) -- Combine, without uppercase
 							printMessage(self, tbl)
 						end, 0.5) -- Delay to be sure that UnitLevel is accurate
 					end
