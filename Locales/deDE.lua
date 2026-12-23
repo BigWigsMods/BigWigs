@@ -349,9 +349,9 @@ L.auras_custom_sounds_export_desc = "Benutzerdefinierte Auren Sounds exportieren
 L.imported_combattimer_settings = "Kampf-Timer Einstellungen"
 L.combattimer_settings_import_desc = "Alle Kampf-Timer Einstellungen importieren."
 L.combattimer_settings_export_desc = "Alle Kampf-Timer Einstellungen exportieren."
---L.imported_lfgtimer_settings = "LFG Timer Settings"
---L.lfgtimer_settings_import_desc = "Import all LFG Timer settings."
---L.lfgtimer_settings_export_desc = "Export all LFG Timer settings."
+L.imported_lfgtimer_settings = "Dungeonbrowser-Timer Einstellungen"
+L.lfgtimer_settings_import_desc = "Alle Dungeonbrowser-Timer Einstellungen importieren."
+L.lfgtimer_settings_export_desc = "Alle Dungeonbrowser-Timer Einstellungen exportieren."
 L.confirm_export_disabled_plugin = "|cFF33FF99\"%s\"|r ist deaktiviert.\n\nDas Exportieren wird dieses Feature bei jedem Import des Strings deaktivieren, |cffff8000auch wenn jemand es nutzen möchte|r.\n\nBist Du sicher, dass Du dies tun willst?"
 L.confirm_import_disabled_plugin = "Die zu importierenden Einstellungen für |cFF33FF99\"%s\"|r haben dieses deaktiviert.\n\nDas Importieren wird es auch bei Dir deaktivieren.\n\nBist Du sicher, dass Du dies tun willst?"
 L.export_bosses = "Bosse exportieren"
@@ -707,9 +707,9 @@ L.settingsForOtherTargets = "Einstellungen für alle anderen Ziele"
 -- LFGTimer.lua
 --
 
-L.lfgTimerTitle = "Dungeonbrowser Timer"
+L.lfgTimerTitle = "Dungeonbrowser-Timer"
 L.lfgTimerExplainer = "Immer wenn ein Dungeonbrowser Popup für eine Warteschlange erscheint, erstellt BigWigs einen Timer mit der verbleibenden Zeit zum Akzeptieren.\n\n"
---L.soundChannel = "Sound Channel"
+L.soundChannel = "Soundkanal"
 L.masterVolume = "Gesamtlautstärke"
 L.dialog = "Dialoge"
 
