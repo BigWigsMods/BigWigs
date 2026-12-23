@@ -270,8 +270,11 @@ do
 			plugin.db.profile.borderSize = defaultDB.borderSize
 			plugin.db.profile.borderOffset = defaultDB.borderOffset
 		end
-		if not LibSharedMedia:IsValid("sound", plugin.db.profile.newResAvailableSound) then
-			plugin.db.profile.newResAvailableSound = defaultDB.newResAvailableSound
+		if plugin.db.profile.newResAvailableSound ~= "None" then
+			local newResAvailableSoundPath = LibSharedMedia:IsValid("sound", plugin.db.profile.newResAvailableSound) and LibSharedMedia:Fetch("sound", plugin.db.profile.newResAvailableSound)
+			if not newResAvailableSoundPath or not BigWigsAPI.IsValidMediaPath(newResAvailableSoundPath) then
+				plugin.db.profile.newResAvailableSound = defaultDB.newResAvailableSound
+			end
 		end
 	end
 	ProfileUtils.SetPreset = function(mode)

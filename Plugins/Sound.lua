@@ -73,12 +73,15 @@ local function updateProfile()
 		elseif sounds[k] then
 			for bossModuleName, soundTbl in next, v do
 				for optionKey, soundName in next, soundTbl do
-					if not LibSharedMedia:IsValid("sound", soundName) then
-						soundTbl[optionKey] = nil -- Invalid sound, remove
-						if not blockedFromPrints[soundName] then
-							blockedFromPrints[soundName] = true
-							local moduleName = bossModuleName:sub(16) -- Remove "BigWigs_Bosses_" text
-							printTbl[#printTbl+1] = L.soundResetPrint:format(moduleName, soundName)
+					if soundName ~= "None" then
+						local soundPath = type(soundName) == "string" and LibSharedMedia:IsValid("sound", soundName) and LibSharedMedia:Fetch("sound", soundName)
+						if not soundPath or not BigWigsAPI.IsValidMediaPath(soundPath) then
+							soundTbl[optionKey] = nil -- Invalid sound, remove
+							if not blockedFromPrints[soundName] then
+								blockedFromPrints[soundName] = true
+								local moduleName = bossModuleName:sub(16) -- Remove "BigWigs_Bosses_" text
+								printTbl[#printTbl+1] = L.soundResetPrint:format(moduleName, tostring(soundName))
+							end
 						end
 					end
 				end
@@ -95,11 +98,14 @@ local function updateProfile()
 			db.media[k] = nil
 		elseif type(v) ~= defaultType then
 			db.media[k] = plugin.defaultDB.media[k] -- Invalid type, reset
-		elseif not LibSharedMedia:IsValid("sound", v) then
-			db.media[k] = plugin.defaultDB.media[k] -- Invalid sound, reset
-			if not blockedFromPrints[v] then
-				blockedFromPrints[v] = true
-				printTbl[#printTbl+1] = L.soundResetPrint:format(plugin.moduleName, v)
+		elseif v ~= "None" then
+			local soundPath = LibSharedMedia:IsValid("sound", v) and LibSharedMedia:Fetch("sound", v)
+			if not soundPath or not BigWigsAPI.IsValidMediaPath(soundPath) then
+				db.media[k] = plugin.defaultDB.media[k] -- Invalid sound, reset
+				if not blockedFromPrints[v] then
+					blockedFromPrints[v] = true
+					printTbl[#printTbl+1] = L.soundResetPrint:format(plugin.moduleName, v)
+				end
 			end
 		end
 	end

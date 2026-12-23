@@ -109,8 +109,13 @@ do
 	ProfileUtils.ValidateMediaSettings = function()
 		for soundIndex = 1, #db.profile.sounds do
 			local soundInfo = db.profile.sounds[soundIndex]
-			if type(soundInfo.sound) ~= "string" or not LibSharedMedia:IsValid("sound", soundInfo.sound) then
+			if type(soundInfo.sound) ~= "string" then
 				soundInfo.sound = "None"
+			elseif soundInfo.sound ~= "None" then
+				local soundPath = LibSharedMedia:IsValid("sound", soundInfo.sound) and LibSharedMedia:Fetch("sound", soundInfo.sound)
+				if not soundPath or not BigWigsAPI.IsValidMediaPath(soundPath) then
+					soundInfo.sound = "None"
+				end
 			end
 		end
 	end

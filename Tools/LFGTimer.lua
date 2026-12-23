@@ -249,12 +249,18 @@ do
 			end
 		end
 
-		if not LibSharedMedia:IsValid("sound", db.profile.sound) then
-			db.profile.sound = defaults.sound
+		if db.profile.sound ~= "None" then
+			local soundPath = LibSharedMedia:IsValid("sound", db.profile.sound) and LibSharedMedia:Fetch("sound", db.profile.sound)
+			if not soundPath or not BigWigsAPI.IsValidMediaPath(soundPath) then
+				db.profile.sound = defaults.sound
+			end
 		end
 
-		if not LibSharedMedia:IsValid("sound", db.profile.emphasizeSound) then
-			db.profile.emphasizeSound = defaults.emphasizeSound
+		if db.profile.emphasizeSound ~= "None" then
+			local emphasizeSoundPath = LibSharedMedia:IsValid("sound", db.profile.emphasizeSound) and LibSharedMedia:Fetch("sound", db.profile.emphasizeSound)
+			if not emphasizeSoundPath or not BigWigsAPI.IsValidMediaPath(emphasizeSoundPath) then
+				db.profile.emphasizeSound = defaults.emphasizeSound
+			end
 		end
 	end
 

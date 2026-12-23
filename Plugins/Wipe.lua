@@ -100,8 +100,11 @@ do
 			end
 		end
 
-		if not LibSharedMedia:IsValid("sound", db.wipeSound) then
-			db.wipeSound = plugin.defaultDB.wipeSound
+		if db.wipeSound ~= "None" then
+			local wipeSoundPath = LibSharedMedia:IsValid("sound", db.wipeSound) and LibSharedMedia:Fetch("sound", db.wipeSound)
+			if not wipeSoundPath or not BigWigsAPI.IsValidMediaPath(wipeSoundPath) then
+				db.wipeSound = plugin.defaultDB.wipeSound
+			end
 		end
 	end
 

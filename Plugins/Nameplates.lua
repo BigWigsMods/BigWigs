@@ -342,7 +342,8 @@ do
 		if db.textOffsetY < -150 or db.textOffsetY > 150 or math.floor(db.textOffsetY+0.5) ~= db.textOffsetY then
 			db.textOffsetY = plugin.defaultDB.textOffsetY
 		end
-		if not LibSharedMedia:IsValid(FONT, db.textFontName) or not BigWigsAPI.IsValidMediaPath(db.textFontName) then
+		local textFontPath = LibSharedMedia:IsValid(FONT, db.textFontName) and LibSharedMedia:Fetch(FONT, db.textFontName)
+		if not textFontPath or not BigWigsAPI.IsValidMediaPath(textFontPath) then
 			db.textFontName = plugin.defaultDB.textFontName
 		end
 		if db.textFontSize < 10 or db.textFontSize > 200 or math.floor(db.textFontSize+0.5) ~= db.textFontSize then

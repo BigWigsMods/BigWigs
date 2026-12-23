@@ -607,11 +607,18 @@ end
 do
 	local IsKnownFile = C_UIFileAsset.IsKnownFile
 	function API.IsValidMediaPath(mediaPath)
-		if type(mediaPath) ~= "string" then
-			return false
-		else
+		local mediaType = type(mediaPath)
+		if mediaType == "string" then
 			local result = IsKnownFile(mediaPath)
 			return result
+		elseif mediaType == "number" then
+			if mediaPath < 1 or math.floor(mediaPath) ~= mediaPath then
+				return false
+			end
+			local result = IsKnownFile(mediaPath)
+			return result
+		else
+			return false
 		end
 	end
 end

@@ -130,8 +130,11 @@ do
 			end
 		end
 
-		if not LibSharedMedia:IsValid("sound", db.soundName) then
-			db.soundName = plugin.defaultDB.soundName
+		if db.soundName ~= "None" then
+			local soundPath = LibSharedMedia:IsValid("sound", db.soundName) and LibSharedMedia:Fetch("sound", db.soundName)
+			if not soundPath or not BigWigsAPI.IsValidMediaPath(soundPath) then
+				db.soundName = plugin.defaultDB.soundName
+			end
 		end
 
 		if not db.blizzVictory and type(BossBanner) == "table" and BossBanner:IsEventRegistered("BOSS_KILL") then

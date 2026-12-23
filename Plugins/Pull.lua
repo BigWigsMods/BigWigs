@@ -277,14 +277,23 @@ do
 		if not BigWigsAPI:HasCountdown(db.voice) then
 			db.voice = plugin.defaultDB.voice
 		end
-		if not LibSharedMedia:IsValid(SOUND, db.engageSound) then
-			db.engageSound = plugin.defaultDB.engageSound
+		if db.engageSound ~= "None" then
+			local engageSoundPath = LibSharedMedia:IsValid(SOUND, db.engageSound) and LibSharedMedia:Fetch(SOUND, db.engageSound)
+			if not engageSoundPath or not BigWigsAPI.IsValidMediaPath(engageSoundPath) then
+				db.engageSound = plugin.defaultDB.engageSound
+			end
 		end
-		if not LibSharedMedia:IsValid(SOUND, db.startPullSound) then
-			db.startPullSound = plugin.defaultDB.startPullSound
+		if db.startPullSound ~= "None" then
+			local startPullSoundPath = LibSharedMedia:IsValid(SOUND, db.startPullSound) and LibSharedMedia:Fetch(SOUND, db.startPullSound)
+			if not startPullSoundPath or not BigWigsAPI.IsValidMediaPath(startPullSoundPath) then
+				db.startPullSound = plugin.defaultDB.startPullSound
+			end
 		end
-		if not LibSharedMedia:IsValid(SOUND, db.endPullSound) then
-			db.endPullSound = plugin.defaultDB.endPullSound
+		if db.endPullSound ~= "None" then
+			local endPullSoundPath = LibSharedMedia:IsValid(SOUND, db.endPullSound) and LibSharedMedia:Fetch(SOUND, db.endPullSound)
+			if not endPullSoundPath or not BigWigsAPI.IsValidMediaPath(endPullSoundPath) then
+				db.endPullSound = plugin.defaultDB.endPullSound
+			end
 		end
 
 		if not InCombatLockdown() then

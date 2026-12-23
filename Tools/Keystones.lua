@@ -229,11 +229,17 @@ do
 		if not BigWigsAPI:HasCountdown(db.profile.countVoice) then
 			db.profile.countVoice = defaults.countVoice
 		end
-		if not LibSharedMedia:IsValid("sound", db.profile.countStartSound) then
-			db.profile.countStartSound = defaults.countStartSound
+		if db.profile.countStartSound ~= "None" then
+			local countStartSoundPath = LibSharedMedia:IsValid("sound", db.profile.countStartSound) and LibSharedMedia:Fetch("sound", db.profile.countStartSound)
+			if not countStartSoundPath or not BigWigsAPI.IsValidMediaPath(countStartSoundPath) then
+				db.profile.countStartSound = defaults.countStartSound
+			end
 		end
-		if not LibSharedMedia:IsValid("sound", db.profile.countEndSound) then
-			db.profile.countEndSound = defaults.countEndSound
+		if db.profile.countEndSound ~= "None" then
+			local countEndSoundPath = LibSharedMedia:IsValid("sound", db.profile.countEndSound) and LibSharedMedia:Fetch("sound", db.profile.countEndSound)
+			if not countEndSoundPath or not BigWigsAPI.IsValidMediaPath(countEndSoundPath) then
+				db.profile.countEndSound = defaults.countEndSound
+			end
 		end
 		local instanceKeysFontPath = LibSharedMedia:IsValid("font", db.profile.instanceKeysFontName) and LibSharedMedia:Fetch("font", db.profile.instanceKeysFontName)
 		if not instanceKeysFontPath or not BigWigsAPI.IsValidMediaPath(instanceKeysFontPath) then
