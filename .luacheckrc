@@ -309,6 +309,7 @@ files["Tools/LFGTimer.lua"].ignore = {
 	"113/C_CVar",
 	"113/C_DurationUtil",
 	"113/C_StringUtil",
+	"113/GetLFGProposal",
 	"113/LFGDungeonReadyPopup",
 	"113/PlaySound",
 	"113/StopSound",

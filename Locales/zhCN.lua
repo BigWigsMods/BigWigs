@@ -706,8 +706,9 @@ L.settingsForOtherTargets = "其他目标设置"
 
 L.lfgTimerTitle = "队列就绪计时"
 L.lfgTimerExplainer = "每当队列确认窗口出现时，BigWigs 会创建一个计时条，告诉你还有多长时间必须接受队列邀请。\n\n"
-L.lfgUseMaster = "通过“主”声道播放队列就绪提示音"
-L.lfgUseMasterDesc = "启用此选项后，队列就绪提示音将通过“主”声道播放。禁用后将通过“%s”声道播放。"
+--L.soundChannel = "Sound Channel"
+L.masterVolume = "主音量"
+L.dialog = "对话"
 
 -----------------------------------------------------------------------
 -- PLUGINS

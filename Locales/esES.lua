@@ -706,8 +706,9 @@ L.settingsForOtherTargets = "Ajustes para otros objetivos"
 
 L.lfgTimerTitle = "Temporizador de BDG"
 L.lfgTimerExplainer = "Cuando aparece la ventana emergente del BDG, BigWigs creará una barra diciéndote cuánto tiempo tienes para aceptar la cola.\n\n"
-L.lfgUseMaster = "Reproduce el sonido de BDG listo en el canal de audio 'General'"
-L.lfgUseMasterDesc = "Cuando esta opción se activa el sonido de BDG listo se reproducirá en el canal de audio 'General'. Si desactivas esta opción se reproducirá en el canal de audio '%s'."
+--L.soundChannel = "Sound Channel"
+L.masterVolume = "Volumen general"
+L.dialog = "Diálogo"
 
 -----------------------------------------------------------------------
 -- PLUGINS

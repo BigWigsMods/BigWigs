@@ -706,8 +706,9 @@ L.settingsForOtherTargets = "Ajustes para otros objetivos"
 
 L.lfgTimerTitle = "Temporizador de BG"
 L.lfgTimerExplainer = "Cada vez que aparezca la ventana emergente de la cola de Buscar Grupo, BigWigs creará una barra de temporizador que indica cuánto tiempo tienes para aceptar la cola.\n\n"
-L.lfgUseMaster = "Reproducir sonido de Buscar Grupo listo en el canal de audio 'Principal'"
-L.lfgUseMasterDesc = "Cuando esta opción está activada, el sonido de Buscar Grupo listo se reproducirá en el canal de audio 'Principal'. Si desactivas esta opción, se reproducirá en el canal de audio '%s' en su lugar."
+--L.soundChannel = "Sound Channel"
+L.masterVolume = "Volumen general"
+L.dialog = "Diálogo"
 
 -----------------------------------------------------------------------
 -- PLUGINS

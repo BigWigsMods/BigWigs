@@ -706,8 +706,9 @@ L.settingsForOtherTargets = "其他目標設定"
 
 L.lfgTimerTitle = "佇列就續計時" --加入佇列/從佇列移除/副本已就續/離開佇列
 L.lfgTimerExplainer = "「副本已就續」的視窗彈出時，BigWigs 會在確認視窗下方顯示一個計時條，告訴你還有幾秒可以接受邀請。\n\n"
-L.lfgUseMaster = "以主音效頻道播放準備確認音效"
-L.lfgUseMasterDesc = "啟用後，以主音效頻道播放副本就續的提示音效。若停用此選項，則會改為透過「%s」頻道播放。"
+--L.soundChannel = "Sound Channel"
+L.masterVolume = "主音量"
+L.dialog = "對話語音"
 
 -----------------------------------------------------------------------
 -- PLUGINS

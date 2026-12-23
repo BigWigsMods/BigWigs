@@ -706,8 +706,9 @@ L.settingsForOtherTargets = "다른 모든 대상에 대한 설정"
 
 L.lfgTimerTitle = "파티 찾기 타이머"
 L.lfgTimerExplainer = "파티 찾기 대기열 창이 표시될 때마다 BigWigs은 대기열을 수락하기까지 남은 시간을 표시하는 타이머 바를 생성합니다.\n\n"
-L.lfgUseMaster = "'주 음량' 오디오 채널에서 파티 찾기 준비 완료 사운드 재생"
-L.lfgUseMasterDesc = "이 옵션을 활성화하면 파티 찾기 준비 완료음이 '주 음량' 오디오 채널을 통해 재생됩니다. 이 옵션을 비활성화하면 '%s' 오디오 채널을 통해 재생됩니다."
+--L.soundChannel = "Sound Channel"
+L.masterVolume = "주 음량"
+L.dialog = "대화"
 
 -----------------------------------------------------------------------
 -- PLUGINS

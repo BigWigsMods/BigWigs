@@ -33,6 +33,7 @@ do
 
 	-- Ingame sounds used for raid warning messages
 	media:Register(SOUND, "BigWigs: Raid Warning", 567397) -- Sound\\Interface\\RaidWarning
+	media:Register(SOUND, "BigWigs: Ready Check", 567478) -- Sound\\Interface\\levelup2 (SOUNDKIT.READY_CHECK)
 	--media:Register(SOUND, "BigWigs: Raid Boss Whisper", 876098) -- Sound\\Interface\\UI_RaidBossWhisperWarning
 	if select(4, GetBuildInfo()) >= 120000 then
 		-- Midnight text warning sounds
