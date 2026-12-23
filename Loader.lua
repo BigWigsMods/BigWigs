@@ -12,10 +12,10 @@ local strfind = string.find
 -- Generate our version variables
 --
 
-local BIGWIGS_VERSION = 431
+local BIGWIGS_VERSION = 432
 local CONTENT_PACK_VERSIONS = {
-	["LittleWigs"] = {12, 1, 32},
-	["BigWigs_Forever"] = {12, 1, 6},
+	["LittleWigs"] = {12, 1, 36},
+	["BigWigs_Forever"] = {12, 1, 17},
 	["BigWigs_Classic"] = {12, 1, 3},
 	["BigWigs_BurningCrusade"] = {12, 1, 12},
 	["BigWigs_WrathOfTheLichKing"] = {12, 1, 1},
@@ -1707,9 +1707,9 @@ end
 --
 
 do
-	local DBMdotRevision = "20261213020626" -- The changing version of the local client, changes with every new zip using the project-date-integer packager replacement.
-	local DBMdotDisplayVersion = "12.1.29" -- "N.N.N" for a release and "N.N.N alpha" for the alpha duration.
-	local DBMdotReleaseRevision = "20261212000000" -- Hardcoded time, manually changed every release, they use it to track the highest release version, a new DBM release is the only time it will change.
+	local DBMdotRevision = "20261214212316" -- The changing version of the local client, changes with every new zip using the project-date-integer packager replacement.
+	local DBMdotDisplayVersion = "12.1.30" -- "N.N.N" for a release and "N.N.N alpha" for the alpha duration.
+	local DBMdotReleaseRevision = "20261214000000" -- Hardcoded time, manually changed every release, they use it to track the highest release version, a new DBM release is the only time it will change.
 	local protocol = 3
 	local versionPrefix = "V"
 	local PForceDisable = 29
