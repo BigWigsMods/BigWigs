@@ -2057,7 +2057,8 @@ do
 		local zoneAddon = isInCoreZone or additionalPrintZones[instanceID]
 		if zoneAddon and instanceID > 0 and not fakeZones[instanceID] and not warnedThisZone[instanceID] then
 			if public.usingBigWigsRepo and public.currentExpansion.bigWigsBundled[zoneAddon] then return end -- If we are a BW Git user, then bundled content can't be missing, so return
-			if strfind(zoneAddon, "LittleWigs", nil, true) and public.usingLittleWigsRepo then return end -- If we are a LW Git user, then nothing can be missing, so return
+			local isLittleWigs = strfind(zoneAddon, "LittleWigs", nil, true)
+			if isLittleWigs and public.usingLittleWigsRepo then return end -- If we are a LW Git user, then nothing can be missing, so return
 			if public.currentExpansion.zones[instanceID] then
 				if guildDisableContentWarnings then return end
 				zoneAddon = public.currentExpansion.zones[instanceID] -- Current BigWigs content has individual zone specific addons
@@ -2066,6 +2067,9 @@ do
 			end
 			if public:GetAddOnState(zoneAddon) == "MISSING" then
 				warnedThisZone[instanceID] = true
+				if isLittleWigs then
+					zoneAddon = "LittleWigs" -- When missing, we state LittleWigs, when disabled, we state the full LittleWigs_X name
+				end
 				Popup(L.missingAddOnPopup:format(zoneAddon))
 				local msg = L.missingAddOnRaidWarning:format(zoneAddon)
 				sysprint(msg)
