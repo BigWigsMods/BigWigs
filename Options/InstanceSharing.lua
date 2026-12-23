@@ -184,7 +184,7 @@ local function getImportSettings(widget)
 			},
 			doAuras = {
 				type = "toggle",
-				name = L.auras,
+				name = L.auraSounds,
 				desc = L.sharing_auras_desc,
 				order = 31,
 				width = 1,
@@ -291,7 +291,7 @@ local function getExportSettings()
 			},
 			doAuras = {
 				type = "toggle",
-				name = L.auras,
+				name = L.auraSounds,
 				desc = L.sharing_export_auras_desc,
 				order = 31,
 				width = 1,

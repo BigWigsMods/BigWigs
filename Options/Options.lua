@@ -1784,7 +1784,7 @@ do
 
 				if showAurasTab then
 					local iconText = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\Menus\\Flash:16:16:-2:-2|t"
-					table.insert(tabInfo, { text = iconText .. L.auras, value = "auras" })
+					table.insert(tabInfo, { text = iconText .. L.auraSounds, value = "auras" })
 				end
 
 				local tabsWidget = AceGUI:Create("TabGroup")
