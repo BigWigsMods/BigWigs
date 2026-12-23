@@ -12,6 +12,12 @@ end
 
 local LibSharedMedia = LibStub("LibSharedMedia-3.0")
 local PROPOSAL_DURATION = 40
+local SOUND_CHANNEL_CVARS = {
+	SFX = "Sound_EnableSFX",
+	Music = "Sound_EnableMusic",
+	Ambience = "Sound_EnableAmbience",
+	Dialog = "Sound_EnableDialog",
+}
 local db
 local ProfileUtils = {
 	MinimumWidth = 80,
@@ -147,8 +153,11 @@ do
 		end
 
 		local soundChannel = db.profile.soundChannel
-		if soundChannel ~= "Master" and soundChannel ~= "SFX" and soundChannel ~= "Music" and soundChannel ~= "Ambience" and soundChannel ~= "Dialog" then
-			db.profile.soundChannel = defaults.soundChannel
+		if soundChannel ~= "Master" then
+			local channelCVar = SOUND_CHANNEL_CVARS[soundChannel]
+			if not channelCVar or not C_CVar.GetCVarBool(channelCVar) then
+				db.profile.soundChannel = defaults.soundChannel
+			end
 		end
 
 		local borderSize = db.profile.borderSize
@@ -687,20 +696,40 @@ BigWigsAPI.RegisterToolOptions("LFGTimer", function()
 		"CENTER",
 		"RIGHT",
 	}
-	local soundChannelValues = {
+	local soundChannelLabels = {
 		Master = L.masterVolume,
 		SFX = L.sfx,
 		Music = L.music,
 		Ambience = L.ambience,
 		Dialog = L.dialog,
 	}
-	local soundChannelSorting = {
+	local soundChannelOrder = {
 		"Master",
 		"SFX",
 		"Music",
 		"Ambience",
 		"Dialog",
 	}
+	local function GetSoundChannelValues()
+		local values = { Master = L.masterVolume }
+		for channel, cvar in next, SOUND_CHANNEL_CVARS do
+			if C_CVar.GetCVarBool(cvar) then
+				values[channel] = soundChannelLabels[channel]
+			end
+		end
+		return values
+	end
+	local function GetSoundChannelSorting()
+		local sorting = {}
+		for i = 1, #soundChannelOrder do
+			local channel = soundChannelOrder[i]
+			local cvar = SOUND_CHANNEL_CVARS[channel]
+			if not cvar or C_CVar.GetCVarBool(cvar) then
+				sorting[#sorting + 1] = channel
+			end
+		end
+		return sorting
+	end
 
 	local function GetOption(info)
 		return db.profile[info[#info]]
@@ -1247,11 +1276,20 @@ BigWigsAPI.RegisterToolOptions("LFGTimer", function()
 					soundChannel = {
 						type = "select",
 						name = L.soundChannel,
-						values = soundChannelValues,
-						sorting = soundChannelSorting,
+						values = GetSoundChannelValues,
+						sorting = GetSoundChannelSorting,
 						width = 2.5,
 						order = 2,
 						disabled = IsSoundChannelDisabled,
+						get = function()
+							local channel = db.profile.soundChannel
+							local cvar = SOUND_CHANNEL_CVARS[channel]
+							if cvar and not C_CVar.GetCVarBool(cvar) then
+								db.profile.soundChannel = "Master"
+								return "Master"
+							end
+							return channel
+						end,
 						set = function(_, value)
 							db.profile.soundChannel = value
 						end,
