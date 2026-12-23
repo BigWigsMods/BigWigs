@@ -5021,9 +5021,15 @@ function boss:StopBar(text, player)
 end
 
 --- Stop a cast bar.
--- @param text the bar text, or a spellId which is converted into the spell name and used
-function boss:StopCastBar(text)
-	local msg = format(CL.cast, type(text) == "number" and spells[text] or text)
+-- @param textOrKey the bar text, a spellId which is converted into the spell name, or the option key when using renamePosition
+-- @number[opt] renamePosition the rename position to look up via GetRename
+function boss:StopCastBar(textOrKey, renamePosition)
+	local msg
+	if renamePosition then
+		msg = self:GetRename(textOrKey, renamePosition)
+	else
+		msg = format(CL.cast, type(textOrKey) == "number" and spells[textOrKey] or textOrKey)
+	end
 	self:SendMessage("BigWigs_StopBar", self, msg)
 	self:SendMessage("BigWigs_StopCountdown", self, msg)
 end
