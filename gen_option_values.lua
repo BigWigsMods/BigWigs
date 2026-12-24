@@ -71,6 +71,7 @@ local valid_aura_keys = {
 	soundOnAppliedDose = true,
 	soundOnRemoved = true,
 	throttle = true,
+	isPlayerSource = true,
 }
 local valid_aura_dispels = { -- SpellDispelType, lowercase
 	magic = true,
@@ -815,6 +816,10 @@ local function parseAuraData(file_name, lines, start)
 		local throttle = entry.throttle
 		if throttle and not (type(throttle) == "number" and throttle >= 0 and throttle <= 5) then
 			error(string.format("    %s:%d: SetAuraData: throttle must be a number between 0 and 5, got %q (spell %d)", file_name, start, tostring(throttle), spell_id))
+		end
+		local is_player_source = entry.isPlayerSource
+		if is_player_source ~= nil and type(is_player_source) ~= "boolean" then
+			error(string.format("    %s:%d: SetAuraData: isPlayerSource must be a boolean, got %q (spell %d)", file_name, start, tostring(is_player_source), spell_id))
 		end
 	end
 	for index, entry in next, aura_data do

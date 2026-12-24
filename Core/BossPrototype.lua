@@ -1307,6 +1307,18 @@ do
 		return moduleAurasList[self][index].difficulty
 	end
 
+	--- Check if the aura is applied with the player as the source unit.
+	-- @return boolean
+	function boss:IsAuraPlayerSource(spellID)
+		local index = moduleAurasList[self] and moduleAurasList[self].spellIDToIndex[spellID]
+		if not index then
+			error(("Module %q has no aura data for spell ID %q."):format(self.moduleName, tostring(spellID)))
+			return
+		end
+
+		return moduleAurasList[self][index].isPlayerSource == true
+	end
+
 	--- Get the total number of auras for this module.
 	-- @return number
 	function boss:GetAuraCount()

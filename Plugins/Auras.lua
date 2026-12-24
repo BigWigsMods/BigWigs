@@ -22,6 +22,7 @@ local previouslyFoundUnit = nil
 local updateProfile
 local UpdateAllAnchors, UpdateAnchor
 local UpdateAuraContainer
+local UpdatePlayerDebuffsGroup
 local CreateTestAura, UpdateTestAuras, ReleaseTestAuras
 local ShowHelpTip, HideHelpTip
 
@@ -1881,6 +1882,7 @@ end
 function plugin:OnPluginDisable()
 	inConfigureMode = false
 	activatedModules = {}
+	UpdatePlayerDebuffsGroup()
 	HideHelpTip()
 	-- Hide aura icon anchors
 	for unitType, anchor in next, anchors do
@@ -1901,11 +1903,13 @@ function plugin:OnEngage(_, module)
 	if module:IsWorldModule() or module:IsTrashModule() or (not module:GetJournalID() and not module:GetAllowWin()) then return end
 	if next(activatedModules) then
 		activatedModules[module] = true
+		UpdatePlayerDebuffsGroup()
 		return
 	else
 		activatedModules[module] = true
 	end
 	HideHelpTip()
+	UpdatePlayerDebuffsGroup()
 
 	local _, instanceType = BigWigsLoader.GetInstanceInfo()
 	local isInRaid = instanceType == "raid"
@@ -1920,6 +1924,7 @@ end
 function plugin:BigWigs_OnBossDisable(_, module)
 	if activatedModules[module] then
 		activatedModules[module] = nil
+		UpdatePlayerDebuffsGroup()
 		if not next(activatedModules) then
 			activatedModules = {}
 			if db.player.onlyActiveDuringBosses and containers.player then
@@ -2038,6 +2043,28 @@ end
 
 do
 	local InitializeAuraFrame, UpdateAuraFrame
+	local EXCLUDE_SPELL_IDS = {
+		-- [[ Retail ]]--
+		-- LFG debuffs
+		[26013] = true, -- Deserter
+		[71041] = true, -- Dungeon Deserter
+		[206151] = true, -- Challenger's Burden
+		[1313593] = true, -- Deserter
+		-- Bloodlust/Heroism debuffs
+		[57723] = true, -- Exhaustion
+		[57724] = true, -- Sated
+		[80354] = true, -- Temporal Displacement
+		[95809] = true, -- Insanity
+		[160455] = true, -- Fatigued
+		[264689] = true, -- Fatigued
+		[390435] = true, -- Exhaustion
+		-- Other debuffs
+		[124255] = true, -- Stagger
+		[308312] = true, -- Time Trial Practice
+		[1254550] = true, -- Arcane Empowerment
+
+		-- [[ Forever ]]--
+	}
 
 	do
 		local durationBindings = {
@@ -2400,28 +2427,7 @@ do
 					sortDirection = 0, -- AuraContainerSortDirection.Normal
 					candidateFilters = {
 						isFromPlayerOrPlayerPet = false,
-						excludeSpellIDs = {
-							-- [[ Retail ]]--
-							-- LFG debuffs
-							[26013] = true, -- Deserter
-							[71041] = true, -- Dungeon Deserter
-							[206151] = true, -- Challenger's Burden
-							[1313593] = true, -- Deserter
-							-- Bloodlust/Heroism debuffs
-							[57723] = true, -- Exhaustion
-							[57724] = true, -- Sated
-							[80354] = true, -- Temporal Displacement
-							[95809] = true, -- Insanity
-							[160455] = true, -- Fatigued
-							[264689] = true, -- Fatigued
-							[390435] = true, -- Exhaustion
-							-- Other debuffs
-							[124255] = true, -- Stagger
-							[308312] = true, -- Time Trial Practice
-							[1254550] = true, -- Arcane Empowerment
-
-							-- [[ Forever ]]--
-						},
+						excludeSpellIDs = EXCLUDE_SPELL_IDS,
 					},
 					layout = {
 						elementSpacing = optionsDB.spacing,
@@ -2429,6 +2435,29 @@ do
 						elementHeight = optionsDB.height,
 					},
 				})
+
+				if unitType == "player" then
+					auraContainer:AddAuraGroup("playerDebuffs", "HARMFUL|PLAYER", {
+						maxFrameCount = optionsDB.maxIcons,
+						initializeFrame = function(aura)
+							InitializeAuraFrame(unitType, aura)
+							UpdateAuraFrame(aura, db[unitType])
+						end,
+						sortMethod = 5, -- AuraContainerSortMethod.ExpirationOnly
+						sortDirection = 1, -- AuraContainerSortDirection.Reverse
+						candidateFilters = {
+							canApplyAura = false,
+							isPriorityAura = false,
+							excludeSpellIDs = EXCLUDE_SPELL_IDS,
+						},
+						layout = {
+							elementSpacing = optionsDB.spacing,
+							elementWidth = optionsDB.width,
+							elementHeight = optionsDB.height,
+						},
+					})
+					auraContainer:SetAuraGroupEnabled("playerDebuffs", false)
+				end
 
 				containers[unitType] = auraContainer
 			else
@@ -2446,6 +2475,21 @@ do
 					elementWidth = optionsDB.width,
 					elementHeight = optionsDB.height,
 				})
+
+				if unitType == "player" then
+					for index = 1, auraContainer:GetAuraGroupFrameCount("playerDebuffs") do
+						local aura = auraContainer:GetAuraGroupFrame("playerDebuffs", index)
+						if aura:CanBeAccessedInContext() then
+							UpdateAuraFrame(aura, optionsDB)
+						end
+					end
+
+					auraContainer:SetAuraGroupLayout("playerDebuffs", {
+						elementSpacing = optionsDB.spacing,
+						elementWidth = optionsDB.width,
+						elementHeight = optionsDB.height,
+					})
+				end
 			end
 
 			if unitToken then
@@ -2461,6 +2505,9 @@ do
 				enabled = instanceType == "raid"
 			end
 			auraContainer:SetEnabled(enabled)
+			if unitType == "player" then
+				UpdatePlayerDebuffsGroup()
+			end
 
 			auraContainer:ClearAllPoints()
 			local axis, point, x, y
@@ -2488,6 +2535,105 @@ do
 			else
 				auraContainer:SetPoint(point)
 			end
+		end
+	end
+
+	do
+		local DISPEL_TYPE_MAP = {
+			magic = "Magic",
+			curse = "Curse",
+			disease = "Disease",
+			poison = "Poison",
+			bleed = "Bleed",
+		}
+		local CROWD_CONTROL_MECHANICS = {
+			charmed = true,
+			disoriented = true,
+			disarmed = true,
+			fleeing = true,
+			rooted = true,
+			silenced = true,
+			asleep = true,
+			snared = true,
+			stunned = true,
+			frozen = true,
+			incapacitated = true,
+			polymorphed = true,
+			banished = true,
+			horrified = true,
+			sapped = true,
+		}
+
+		function UpdatePlayerDebuffsGroup()
+			local auraContainer = containers.player
+			if not auraContainer then return end
+
+			local playerSourceCount = 0
+			local allCrowdControl = true
+			local anyDispellable = false
+			local allDispellable = true
+			local includeDispelTypes = {}
+
+			for module in next, activatedModules do
+				if module:HasAuraData() then
+					for i = 1, module:GetAuraCount() do
+						local spellID = module:GetAuraPrimarySpellIDByIndex(i)
+						if module:IsAuraPlayerSource(spellID) then
+							playerSourceCount = playerSourceCount + 1
+
+							local mechanic = module:GetAuraMechanic(spellID)
+							if not mechanic or not CROWD_CONTROL_MECHANICS[mechanic] then
+								allCrowdControl = false
+							end
+
+							local dispel = module:GetAuraDispelType(spellID)
+							local dispelName = dispel and DISPEL_TYPE_MAP[dispel]
+							if dispelName then
+								anyDispellable = true
+								includeDispelTypes[dispelName] = true
+							else
+								allDispellable = false
+							end
+						end
+					end
+				end
+			end
+
+			if playerSourceCount == 0 then
+				if auraContainer:IsAuraGroupEnabled("playerDebuffs") then
+					auraContainer:SetAuraGroupEnabled("playerDebuffs", false)
+				end
+				if auraContainer:GetAuraProcessingPolicy() ~= 0 then
+					auraContainer:SetAuraProcessingPolicy(0) -- CustomAuraContainerAuraProcessingPolicy.None
+				end
+				return
+			end
+
+			local filterString = "HARMFUL|PLAYER"
+			if allCrowdControl then
+				filterString = filterString .. "|CROWD_CONTROL"
+			end
+			if not anyDispellable then
+				filterString = filterString .. "|!DISPELLABLE"
+			end
+
+			local candidateFilters = {
+				canApplyAura = false,
+				isPriorityAura = false,
+				excludeSpellIDs = EXCLUDE_SPELL_IDS,
+			}
+			if allDispellable then
+				candidateFilters.includeDispelTypes = includeDispelTypes
+			end
+
+			if auraContainer:GetAuraProcessingPolicy() ~= 1 then
+				auraContainer:SetAuraProcessingPolicy(1, { ignoreBuffs = true }) -- CustomAuraContainerAuraProcessingPolicy.ProcessAura
+			end
+			auraContainer:SetAuraGroupFilterString("playerDebuffs", filterString)
+			auraContainer:SetAuraGroupCandidateFilters("playerDebuffs", candidateFilters)
+			local maxCount = math.min(playerSourceCount, db.player.maxIcons)
+			auraContainer:SetAuraGroupMaxFrameCount("playerDebuffs", maxCount)
+			auraContainer:SetAuraGroupEnabled("playerDebuffs", true)
 		end
 	end
 
