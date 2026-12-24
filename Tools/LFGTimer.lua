@@ -47,9 +47,9 @@ do
 		-- Bar
 		width = 280,
 		height = 18,
-		texture = "BantoBar",
+		texture = "Blizzard Raid Bar",
 		fill = false,
-		barColor = {0.25, 0.68, 0.33, 1},
+		barColor = {0.25, 0.33, 0.68, 1},
 		borderName = "Solid",
 		borderColor = {0, 0, 0, 1},
 		borderSize = 1,
@@ -74,7 +74,7 @@ do
 		-- Emphasize
 		emphasize = true,
 		emphasizeTime = 20,
-		emphasizeBarColor = {1, 0.1, 0, 1},
+		emphasizeBarColor = {1, 0, 0, 1},
 		emphasizeFontColor = {1, 1, 1, 1},
 		emphasizeFontSize = 14,
 		emphasizeSound = "None",
