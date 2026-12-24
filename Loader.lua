@@ -12,10 +12,10 @@ local strfind = string.find
 -- Generate our version variables
 --
 
-local BIGWIGS_VERSION = 432
+local BIGWIGS_VERSION = 433
 local CONTENT_PACK_VERSIONS = {
-	["LittleWigs"] = {12, 1, 36},
-	["BigWigs_Forever"] = {12, 1, 17},
+	["LittleWigs"] = {12, 1, 37},
+	["BigWigs_Forever"] = {12, 1, 18},
 	["BigWigs_Classic"] = {12, 1, 3},
 	["BigWigs_BurningCrusade"] = {12, 1, 12},
 	["BigWigs_WrathOfTheLichKing"] = {12, 1, 1},
