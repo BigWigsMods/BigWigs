@@ -3391,7 +3391,7 @@ do
 	local IsSpellKnownOrInSpellBook = loader.IsSpellKnownOrInSpellBook
 	do
 		local offensiveDispel_Magic, offensiveDispel_Enrage, defensiveDispel_Magic, defensiveDispel_Disease, defensiveDispel_Poison, defensiveDispel_Curse, defensiveDispel_Movement
-		if isVanilla then -- Vanilla (1.x)
+		if isVanilla or isForever then -- Vanilla (1.x) & Forever
 			-- Offensive
 			offensiveDispel_Magic = {
 				[988] = 0, -- Dispel Magic Rank 2 (Priest)
@@ -3415,6 +3415,10 @@ do
 				[4987] = 0, -- Cleanse (Paladin)
 				[988] = 0, -- Dispel Magic Rank 2 (Priest)
 				[527] = 0, -- Dispel Magic Rank 1 (Priest)
+				[19736] = 1, -- Devour Magic Rank 4 (Warlock Felhunter)
+				[19734] = 1, -- Devour Magic Rank 3 (Warlock Felhunter)
+				[19731] = 1, -- Devour Magic Rank 2 (Warlock Felhunter)
+				[19505] = 1, -- Devour Magic Rank 1 (Warlock Felhunter)
 			}
 			defensiveDispel_Disease = {
 				[1152] = 0, -- Purify (Paladin)
@@ -3651,7 +3655,7 @@ do
 
 	do
 		local canInterrupt = false
-		if isVanilla then -- Vanilla (1.x)
+		if isVanilla or isForever then -- Vanilla (1.x) & Forever
 			local spellList = {
 				16979, -- Feral Charge (Druid, talent in Feral tree)
 				2139, -- Counterspell (Mage)
