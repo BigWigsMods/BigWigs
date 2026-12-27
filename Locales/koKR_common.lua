@@ -70,6 +70,10 @@ L.percent = "%d%% - %s" -- 20% - Spell
 L.cancelled = "%s 취소됨" -- Spell Cancelled
 L.you_die = "당신은 죽습니다" -- You will die
 L.you_die_sec = "당신은 %d초 후 죽습니다" -- "You die in 15 sec" (sec = seconds)
+-- On some encounters, you know you've already won, but victory is delayed
+-- For example: Boss stuns everyone for 10 seconds > yells some things > runs away > victory message
+-- We want to create an "RP" timer for people to know when they win
+--L.you_win = "You win"
 L.next_ability = "다음 능력" -- We don't know what ability will be next, we only know when it will happen (showing a bar)
 L.boss_landing = "%s 착륙 중" -- "NPC_NAME is landing" Used when a flying NPC/dragon/boss is landing
 L.landing = "착륙" -- Used when a flying NPC/dragon/boss is landing
