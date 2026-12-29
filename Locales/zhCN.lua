@@ -33,6 +33,8 @@ L.health = "血量"
 L.health_desc = "启用与首领战斗中血量变化相关的信息。"
 L.energy = "能量"
 L.energy_desc = "启用与首领战斗中各类能量等级信息相关的功能。"
+--L.flight = "Flight Timer"
+--L.flight_desc = "Show how long a flight will take."
 
 L.already_registered = "|cffff0000警告：|r |cff00ff00%s|r（|cffffff00%s|r）在 BigWigs 中已存在，但该模块仍试图重新注册。这可能是因为更新失败，导致插件文件夹中同时存在两份相同模块的副本。建议删除所有 BigWigs 文件夹并重新安装。"
 

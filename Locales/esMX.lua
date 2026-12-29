@@ -33,6 +33,8 @@ L.health = "Salud"
 L.health_desc = "Activa las funciones para mostrar varios datos de salud durante un encuentro con un jefe."
 L.energy = "Energía"
 L.energy_desc = "Activa las funciones para mostrar varios datos de energía durante un encuentro con un jefe."
+--L.flight = "Flight Timer"
+--L.flight_desc = "Show how long a flight will take."
 
 L.already_registered = "|cffff0000ATENCIÓN:|r |cff00ff00%s|r (|cffffff00%s|r) ya existe ese módulo en BigWigs, pero está intentando registrarlo de nuevo. Esto normalmente ocurre cuando tienes varias copias de este módulo en tu carpeta de addons posiblemente por una actualización fallida. Es recomendable que borres la carpeta de BigWigs y lo reinstales por completo."
 

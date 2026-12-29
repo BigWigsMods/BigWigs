@@ -33,6 +33,8 @@ L.health = "生命值"
 L.health_desc = "顯示與首領戰鬥中相關的生命值資訊。"
 L.energy = "能量"
 L.energy_desc = "啟用後，在首領戰鬥中顯示各種能量等級的資訊。"
+--L.flight = "Flight Timer"
+--L.flight_desc = "Show how long a flight will take."
 
 L.already_registered = "|cffff0000警告：|r |cff00ff00%s|r（|cffffff00%s|r）在 BigWigs 中已經存在，但該模組仍試圖重新註冊；可能是因為更新失敗，導致你的插件資料夾中同時存在兩份相同模組的拷貝。建議刪除所有 BigWigs 資料夾並重新安裝。"
 
