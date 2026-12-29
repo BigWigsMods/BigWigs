@@ -520,12 +520,11 @@ do
 		if hasBorder or hasBackground then
 			local borderSize = hasBorder and db.profile[prefix .. "BorderSize"] or nil
 			local borderOffset = hasBorder and db.profile[prefix .. "BorderOffset"] or 0
-			local inset = hasBorder and math.floor(borderSize / 4) or 0
 			local backdropTable = {
 				bgFile = hasBackground and LibSharedMedia:Fetch("background", backgroundName) or nil,
 				edgeFile = hasBorder and LibSharedMedia:Fetch("border", borderName) or nil,
 				edgeSize = borderSize,
-				insets = { left = inset, right = inset, top = inset, bottom = inset },
+				insets = { left = borderOffset, right = borderOffset, top = borderOffset, bottom = borderOffset },
 			}
 			self.backdrop:ClearAllPoints()
 			self.backdrop:SetPoint("TOPLEFT", frame, "TOPLEFT", -borderOffset, borderOffset)
