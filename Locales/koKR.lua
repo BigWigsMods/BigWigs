@@ -928,6 +928,8 @@ L.spacing = "간격"
 L.spacingDesc = "각 바 사이의 간격을 조절합니다."
 L.visibleBarLimit = "표시되는 바의 수"
 L.visibleBarLimitDesc = "동시에 표시할 바의 최대 개수를 설정합니다."
+--L.backgroundEmptyOnly = "Empty Area Only"
+--L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "지역"
 L.timerFinished = "%s: 타이머 [%s] 종료됨."

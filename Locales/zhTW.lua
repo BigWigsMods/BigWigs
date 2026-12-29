@@ -928,6 +928,8 @@ L.spacing = "間距"
 L.spacingDesc = "更改每個計時條之間的間距"
 L.visibleBarLimit = "最大可見數量"
 L.visibleBarLimitDesc = "設定同時於螢幕上可見的計時條之最大數量。"
+--L.backgroundEmptyOnly = "Empty Area Only"
+--L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "本地"
 L.timerFinished = "%s：計時條[%s]到時間。"

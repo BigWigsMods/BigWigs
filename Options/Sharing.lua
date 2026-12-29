@@ -472,6 +472,7 @@ local lfgTimerSettingsToExport = {
 	"borderOffset",
 	"backgroundName",
 	"backgroundColor",
+	"backgroundEmptyOnly",
 
 	-- Text
 	"time",

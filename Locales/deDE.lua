@@ -928,6 +928,8 @@ L.spacing = "Abstand"
 L.spacingDesc = "Verändert den Abstand zwischen den Leisten."
 L.visibleBarLimit = "Maximale Leistenanzahl"
 L.visibleBarLimitDesc = "Legt die maximale Anzahl der Leisten fest, welche gleichzeitig angezeigt werden."
+--L.backgroundEmptyOnly = "Empty Area Only"
+--L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "Lokal"
 L.timerFinished = "%s: Timer [%s] beendet."

@@ -56,6 +56,7 @@ do
 		borderOffset = 0,
 		backgroundName = "Solid",
 		backgroundColor = {0, 0, 0, 0.7},
+		backgroundEmptyOnly = false,
 
 		-- Text
 		time = true,
@@ -276,6 +277,7 @@ do
 		db.profile.borderOffset = defaults.borderOffset
 		db.profile.backgroundName = defaults.backgroundName
 		db.profile.backgroundColor = CopyTable(defaults.backgroundColor)
+		db.profile.backgroundEmptyOnly = defaults.backgroundEmptyOnly
 	end
 
 	ProfileUtils.ResetText = function()
@@ -354,7 +356,6 @@ do
 	local barFrame = CreateFrame("StatusBar", nil, LFGDungeonReadyPopup)
 
 	local backgroundTexture = barFrame:CreateTexture(nil, "BACKGROUND")
-	backgroundTexture:SetAllPoints(barFrame)
 	backgroundTexture:SetSnapToPixelGrid(false)
 	backgroundTexture:SetTexelSnappingBias(0)
 
@@ -528,6 +529,14 @@ do
 		end
 
 		if db.profile.backgroundName ~= "None" then
+			backgroundTexture:ClearAllPoints()
+			if db.profile.backgroundEmptyOnly then
+				local fillTexture = barFrame:GetStatusBarTexture()
+				backgroundTexture:SetPoint("TOPLEFT", fillTexture, "TOPRIGHT")
+				backgroundTexture:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT")
+			else
+				backgroundTexture:SetAllPoints(barFrame)
+			end
 			local backgroundPath = LibSharedMedia:Fetch("background", db.profile.backgroundName)
 			backgroundTexture:SetTexture(backgroundPath)
 			backgroundTexture:Show()
@@ -986,10 +995,18 @@ BigWigsAPI.RegisterToolOptions("LFGTimer", function()
 						order = 13,
 						disabled = IsBackgroundDisabled,
 					},
+					backgroundEmptyOnly = {
+						type = "toggle",
+						name = L.backgroundEmptyOnly,
+						desc = L.backgroundEmptyOnlyDesc,
+						width = "full",
+						order = 14,
+						disabled = IsBackgroundDisabled,
+					},
 					resetHeader = {
 						type = "header",
 						name = "",
-						order = 14,
+						order = 15,
 					},
 					reset = {
 						type = "execute",
@@ -999,7 +1016,7 @@ BigWigsAPI.RegisterToolOptions("LFGTimer", function()
 							ProfileUtils.ResetGeneral()
 							UpdateStyle()
 						end,
-						order = 15,
+						order = 16,
 					},
 					resetAll = {
 						type = "execute",
@@ -1009,7 +1026,7 @@ BigWigsAPI.RegisterToolOptions("LFGTimer", function()
 							ProfileUtils.ResetAll()
 							UpdateStyle()
 						end,
-						order = 16,
+						order = 17,
 					},
 				},
 			},

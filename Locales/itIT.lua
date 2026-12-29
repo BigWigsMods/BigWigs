@@ -928,6 +928,8 @@ L.spacing = "Spaziatura"
 L.spacingDesc = "Cambia la distanza tra le barre."
 L.visibleBarLimit = "Limite barre visibili"
 L.visibleBarLimitDesc = "Scegli il numero massimo di barre che devono essere visibili contemporaneamente."
+--L.backgroundEmptyOnly = "Empty Area Only"
+--L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "Locale"
 L.timerFinished = "%s: Timer [%s] Terminato."

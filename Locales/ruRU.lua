@@ -864,6 +864,8 @@ L.spacing = "Промежуток"
 L.spacingDesc = "Изменить промежуток между полосами."
 L.visibleBarLimit = "Лимит отображаемых полос"
 L.visibleBarLimitDesc = "Установить максимальное количество полос, отображаемых единовременно."
+--L.backgroundEmptyOnly = "Empty Area Only"
+--L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "Локальный"
 L.timerFinished = "%s: Таймер [%s] завершен."
