@@ -354,6 +354,7 @@ do
 	local barFrame = CreateFrame("StatusBar", nil, LFGDungeonReadyPopup)
 
 	local backgroundTexture = barFrame:CreateTexture(nil, "BACKGROUND")
+	backgroundTexture:SetAllPoints(barFrame)
 	backgroundTexture:SetSnapToPixelGrid(false)
 	backgroundTexture:SetTexelSnappingBias(0)
 
@@ -526,21 +527,7 @@ do
 			text:ClearText()
 		end
 
-		local hasBorder = db.profile.borderName ~= "None"
-		local hasBackground = db.profile.backgroundName ~= "None"
-		local borderSize = db.profile.borderSize
-		local borderOffset = hasBorder and db.profile.borderOffset or 0
-
-		if hasBackground then
-			local inset = 0
-			if hasBorder then
-				local maxInset = math.floor((db.profile.height + borderOffset * 2) / 2)
-				inset = math.min(math.floor(borderSize / 4), maxInset)
-			end
-			local backgroundOffset = borderOffset - inset
-			backgroundTexture:ClearAllPoints()
-			backgroundTexture:SetPoint("TOPLEFT", barFrame, "TOPLEFT", -backgroundOffset, backgroundOffset)
-			backgroundTexture:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT", backgroundOffset, -backgroundOffset)
+		if db.profile.backgroundName ~= "None" then
 			local backgroundPath = LibSharedMedia:Fetch("background", db.profile.backgroundName)
 			backgroundTexture:SetTexture(backgroundPath)
 			backgroundTexture:Show()
@@ -549,14 +536,15 @@ do
 			backgroundTexture:SetTexture(nil)
 		end
 
-		if hasBorder then
+		if db.profile.borderName ~= "None" then
+			local borderOffset = db.profile.borderOffset
 			borderFrame:ClearAllPoints()
 			borderFrame:SetPoint("TOPLEFT", barFrame, "TOPLEFT", -borderOffset, borderOffset)
 			borderFrame:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT", borderOffset, -borderOffset)
 			local borderPath = LibSharedMedia:Fetch("border", db.profile.borderName)
 			borderFrame:SetBackdrop({
 				edgeFile = borderPath,
-				edgeSize = borderSize,
+				edgeSize = db.profile.borderSize,
 			})
 		else
 			borderFrame:ClearBackdrop()
