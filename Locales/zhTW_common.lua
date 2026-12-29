@@ -6,9 +6,9 @@ if not L then return end
 L.you = "你：%s"
 L.you_icon = "|T13700%2$d:0|t你：%1$s"
 L.underyou = "%s在你腳下"
-L.aboveyou = "%s在你面前"
+L.aboveyou = "%s在你頭上"
 L.other = "%s：%s"
-L.onboss = "首領%s"
+L.onboss = "首領：%s"
 L.buff_boss = "首領增益：%s"
 L.buff_other = "%s獲得增益：%s"
 L.magic_buff_boss = "首領魔法增益：%s" -- Magic buff on BOSS: SPELL_NAME
@@ -73,7 +73,7 @@ L.you_die_sec = "你將在%d秒後死亡" -- "You die in 15 sec" (sec = seconds)
 -- On some encounters, you know you've already won, but victory is delayed
 -- For example: Boss stuns everyone for 10 seconds > yells some things > runs away > victory message
 -- We want to create an "RP" timer for people to know when they win
---L.you_win = "You win"
+L.you_win = "勝利"
 L.next_ability = "下個技能" -- We don't know what ability will be next, we only know when it will happen (showing a bar)
 L.boss_landing = "%s即將著陸" -- "NPC_NAME is landing" Used when a flying NPC/dragon/boss is landing 即將著陸、正在降落
 L.landing = "著陸" -- Used when a flying NPC/dragon/boss is landing，沿用上一條
@@ -81,7 +81,7 @@ L.flying_available = "可以飛行"
 L.bosses_too_close = "首領距離過近" -- 首領之間距離過近/首領彼此距離過近 When 2 or more bosses are too close to each other, buffing each other with a shield, extra damage, etc.
 L.keep_moving = "保持移動" -- An ability that forces you to keep moving or you will take damage
 L.stand_still = "站住別動" -- An ability that forces you to stand still or you will take damage 站住別動、禁止移動、不要移動，或乾脆兩個字，別動
-L.safe_to_stop = "停止移動" -- When an ability that forces you to keep moving fades from you, allowing you to stop moving
+L.safe_to_stop = "可以停下" -- When an ability that forces you to keep moving fades from you, allowing you to stop moving
 L.safe_to_move = "可以移動" -- When an ability to forces you to stand still fades from you, allowing you to move again
 L.safe = "安全" -- You are safe from a bad ability
 L.unsafe = "危險" -- You are unsafe (in danger) of a bad ability
@@ -94,8 +94,8 @@ L.add_spawning = "增援出現" -- singular 小怪正在出現/小怪出現/小�
 L.adds_spawning = "增援出現" -- plural
 L.add_incoming = "增援到來" -- singular 增援來襲/增援到來
 L.adds_incoming = "增援到來" -- plural 增援來襲/增援到來
-L.spawned = "%s已重生"
-L.spawning = "%s出現"
+L.spawned = "%s出現"
+L.spawning = "%s即將出現"
 L.next_add = "下一波小怪"
 L.add_killed = "小怪已擊殺（%d/%d）"
 L.add_remaining = "小怪已擊殺，剩餘 %d"
@@ -152,9 +152,9 @@ L.reset_never = "永不重置"
 
 -- Common raid marking locale
 L.marker = "%s標記"
-L.marker_player_desc = "將受到%s影響的玩家標記為%s，需要權限。" -- Mark players affected by 'SPELL_NAME' with SKULL_ICON
-L.marker_npc_desc = "標記%s為%s，需要權限。" -- Mark NPC_NAME with SKULL_ICON
-L.marker_npc_aura_desc = "將受到%s影響的 NPC 標記為%s，需要權限。" -- Mark NPCs affected by 'SPELL_NAME' with SKULL_ICON
+L.marker_player_desc = "將受到%s影響的玩家標記為%s，需要團長或助理權限。" -- Mark players affected by 'SPELL_NAME' with SKULL_ICON
+L.marker_npc_desc = "將%s標記為%s，需要團長或助理權限。" -- Mark NPC_NAME with SKULL_ICON
+L.marker_npc_aura_desc = "將受到%s影響的 NPC 標記為%s，需要團長或助理權限。" -- Mark NPCs affected by 'SPELL_NAME' with SKULL_ICON
 L.disabled = "被停用"
 L.none = "無"
 L.markers = "標記" -- Plural of marker
@@ -167,8 +167,8 @@ L.link_with_rticon = "{rt%d}與%s連結"
 L.link_both = "%s和%s連結"
 L.link_both_icon = "|T13700%d:0|t%s和|T13700%d:0|t%s連結"
 L.link_removed = "連結移除"
-L.link_say_option_name = "重覆「連結」喊話"
-L.link_say_option_desc = "不停地喊話你和誰連結了。" -- 可能需要再改
+L.link_say_option_name = "重複「連結」喊話"
+L.link_say_option_desc = "與其他玩家連結時，重複喊話對方名字。"
 
 -- Abbreviated numbers
 L.amount_one = "%.2f億" -- Billions 1,000,000,000
@@ -213,12 +213,12 @@ L.arcane = "秘法"
 L.autotalk = "自動與 NPC 對話"
 L.autotalk_boss_desc = "自動選擇開始首領戰鬥的對話選項。"
 L.autotalk_generic_desc = "自動選擇使地城進入下一階段的對話選項。"
-L.autotalk_notice = "自動與 NPC %s互動。"
+L.autotalk_notice = "自動與 NPC %s 互動。"
 
 -- Auto Player Choice
---L.autoPlayerChoice = "Automatic Player Choice"
---L.autoPlayerChoice_delve_power_desc = "Automatically select player powerups when they are dropped by creatures in the Delve."
---L.autoPlayerChoice_notice = "Automatically selecting: %s"
+L.autoPlayerChoice = "自動選擇"
+L.autoPlayerChoice_delve_power_desc = "在探究中擊敗怪物後，若只有一種強化效果可供選擇，則自動選取。"
+L.autoPlayerChoice_notice = "自動選擇：%s"
 
 -- GUI notes
 L.intermissionOnly = "僅限階段轉換"
@@ -245,8 +245,8 @@ L.otherDifficultiesNote = "其他難度使用的文本"
 
 -- GUI notes for debuffs
 L.debuffFailureNote = "失誤時受到的減益效果"
-L.debuffFailureMoveFromExplosionNote = "未遠離爆炸時，受到的減益效果"
-L.debuffFailureInterruptNote = "沒有打斷|cFFFFFFFF%s|r會受到的減益效果" -- This debuff will apply to you if you fail to interrupt the cast of SPELL_NAME
+L.debuffFailureMoveFromExplosionNote = "未躲開爆炸時，受到的減益效果"
+L.debuffFailureInterruptNote = "未打斷|cFFFFFFFF%s|r時受到的減益效果" -- This debuff will apply to you if you fail to interrupt the cast of SPELL_NAME
 L.debuffFailureMoveFromCastNote = "未躲開|cFFFFFFFF%s|r時受到的減益效果" -- This debuff will apply to you if you fail to move out of the SPELL_NAME cast
 L.debuffFailureGroupSoakNote = "團隊未成功分攤|cFFFFFFFF%s|r時受到的減益效果" -- This debuff will apply to you if your group fails to soak SPELL_NAME
 L.debuffFailureSafeZoneNote = "未進入安全區域時受到的減益效果"
@@ -254,14 +254,14 @@ L.debuffHitByOtherPlayerNote = "被其他玩家的|cFFFFFFFF%s|r擊中時受到�
 L.debuffTargetedNote = "被|cFFFFFFFF%s|r點名時受到的減益效果" -- This debuff will apply to you if you are being targeted for SPELL_NAME
 L.preDebuffNote = "主要效果生效前的前置減益效果"
 L.mainDebuffNote = "產生實際作用的主要減益效果"
-L.postDebuffNote = "|cFFFFFFFF%s|r消失後，受到的減益效果" -- This debuff will apply to you after OTHER_DEBUFF expires
+L.postDebuffNote = "|cFFFFFFFF%s|r結束後，受到的減益效果" -- This debuff will apply to you after OTHER_DEBUFF expires
 L.debuffUnderYouNote = "站在危險區域時，受到的減益效果" -- Usually when a player is standing in a pool of something bad, a debuff will apply to them
 L.debuffDotAfterCastNote = "|cFFFFFFFF%s|r施放後留下的持續傷害效果" -- This debuff is a damage over time effect after the SPELL_NAME cast
 L.debuffPossibleAfterCastNote = "|cFFFFFFFF%s|r施放後可能受到的減益效果" -- This debuff might apply to you after the SPELL_NAME cast
-L.debuffTankAfterCastNote = "|cFFFFFFFF%s|r施放後，坦克會受到的減益效果" -- This debuff will apply to the tank after the SPELL_NAME cast
-L.debuffGroupAfterCastNote = "|cFFFFFFFF%s|r施放後，全團會受到的減益效果" -- This debuff will apply to the entire group after the SPELL_NAME cast
+L.debuffTankAfterCastNote = "|cFFFFFFFF%s|r施放後，坦克受到的減益效果" -- This debuff will apply to the tank after the SPELL_NAME cast
+L.debuffGroupAfterCastNote = "|cFFFFFFFF%s|r施放後，全團受到的減益效果" -- This debuff will apply to the entire group after the SPELL_NAME cast
 L.debuffWalkIntoObjectNote = "踩到|cFFFFFFFF%s|r會受到的減益效果" -- This debuff will apply to you if you purposely walk into the OBJECT_NAME (e.g. trap, mine, bomb)
-L.debuffHitByCastNote = "|cFFFFFFFF%s|r命中後，受到的減益效果" -- This debuff will apply to you if you are hit by the SPELL_NAME cast
+L.debuffHitByCastNote = "被|cFFFFFFFF%s|r擊中時，受到的減益效果" -- This debuff will apply to you if you are hit by the SPELL_NAME cast
 L.debuffAddsCast = "|cFFFFFFFF%s|r對你施加的減益效果" -- This debuff is applied to you by NPC_NAME
 L.debuffPickupNote = "拾取|cFFFFFFFF%s|r後獲得的減益效果" -- This debuff will apply to you if you pick up the OBJECT_NAME
 

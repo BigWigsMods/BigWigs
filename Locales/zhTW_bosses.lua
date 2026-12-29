@@ -12,7 +12,7 @@ BigWigsAPI.SetBossModuleLocale("Midnight Falls", {
 	the_dark_archangel = "大爆炸",
 	prism_kicks = "打斷",
 	dark_constellation = "星宿",
-	dark_rune_bar = "排列符文", -- 解密、玩游戲、把符文按順續排列
+	dark_rune_bar = "排列符文", -- 解謎，依序排列符文
 
 	left = "左：%s", -- left/west group bars in p3
 	right = "右：%s", -- right/east group bars in p3
@@ -42,7 +42,7 @@ BigWigsAPI.SetBossModuleLocale("Vorasius", {
 })
 
 BigWigsAPI.SetBossModuleLocale("Vaelgor & Ezzorak", {
-	nullzone = "拉斷", -- 終結守護
+	nullzone = "拉斷", -- 空無區域
 })
 
 BigWigsAPI.SetBossModuleLocale("Lightblinded Vanguard", {
@@ -59,8 +59,8 @@ BigWigsAPI.SetBossModuleLocale("Lightblinded Vanguard", {
 	empowered_searing_radiance = "強化熾熱烈光",
 	empowered_searing_radiance_desc = "顯示強化熾熱烈光的計時條。",
 
-	empowered_avengers_shield = "強化神聖之盾",
-	empowered_avengers_shield_desc = "顯示強化神聖之盾的計時條。",
+	empowered_avengers_shield = "強化復仇之盾",
+	empowered_avengers_shield_desc = "顯示強化復仇之盾的計時條。",
 
 	empowered_divine_storm = "強化神性風暴",
 	empowered_divine_storm_desc = "顯示強化神性風暴的計時條。",
@@ -105,23 +105,23 @@ BigWigsAPI.SetBossModuleLocale("Ula'tek", {
 	mephitic_thrash = "痛擊",
 	call_of_the_serpent = "蛇蛋",
 	gore_rattle = "尾巴",
-	--grasping_fangs = "Tethers",
+	grasping_fangs = "連線", -- 攫取毒牙
 	circling_prey = "平台破裂",
-	p3_knock_up = "擊退",
+	p3_knock_up = "擊飛",
 
-	toxic_womb = "疫鱗", -- 疫鱗渣滓
-	--fester_burst = "Wretch Bubble",
-	toxic_incubation = "腐蝕波",
+	toxic_womb = "疫鱗渣滓", -- 劇毒子宮
+	fester_burst = "進盾", -- 潰膿爆發
+	toxic_incubation = "擋線", -- 劇毒孵育
 
-	--count_amount_side = "%s (%d/%d) %s",
-	--count_side = "%s (%d) %s",
-	--fester_burst_count = "%s (%d-%d)",
+	count_amount_side = "%4$s：%1$s（%2$d/%3$d）",
+	count_side = "%3$s：%1$s（%2$d）",
+	fester_burst_count = "%s（%d-%d）",
 
 	custom_select_limit_warnings = "幽魂之纏分組",
-	custom_select_limit_warnings_desc = "只顯示你所屬分攤組別的計時條。第一階段右側先分攤，中場階段左側先分攤。",
-	custom_select_limit_warnings_value1 = "顯示雙側警報。",
-	custom_select_limit_warnings_value2 = "只顯示左側警報。",
-	custom_select_limit_warnings_value3 = "只顯示右側警報。",
-	custom_select_limit_warnings_value4 = "奇數隊左，偶數隊右。",
-	custom_select_limit_warnings_value5 = "傳奇模式：一二隊左，三四隊右。其他模式：一二三隊左，四五六隊右。",
+	custom_select_limit_warnings_desc = "選擇要顯示哪一側的分攤計時條。傳奇難度的第一階段由右側先分攤，英雄難度的中場由左側先分攤。",
+	custom_select_limit_warnings_value1 = "不限左右。",
+	custom_select_limit_warnings_value2 = "只顯示左側的計時條。",
+	custom_select_limit_warnings_value3 = "只顯示右側的計時條。",
+	custom_select_limit_warnings_value4 = "奇數隊在左，偶數隊在右。",
+	custom_select_limit_warnings_value5 = "前 3 隊在左，其餘在右（傳奇難度改為前 2 隊在左）。",
 })
