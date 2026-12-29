@@ -2484,6 +2484,7 @@ do
 						end
 					end
 
+					auraContainer:SetAuraGroupMaxFrameCount("playerDebuffs", optionsDB.maxIcons)
 					auraContainer:SetAuraGroupLayout("playerDebuffs", {
 						elementSpacing = optionsDB.spacing,
 						elementWidth = optionsDB.width,
@@ -2568,7 +2569,7 @@ do
 			local auraContainer = containers.player
 			if not auraContainer then return end
 
-			local playerSourceCount = 0
+			local hasPlayerSource = false
 			local allCrowdControl = true
 			local anyDispellable = false
 			local allDispellable = true
@@ -2579,7 +2580,7 @@ do
 					for i = 1, module:GetAuraCount() do
 						local spellID = module:GetAuraPrimarySpellIDByIndex(i)
 						if module:IsAuraPlayerSource(spellID) then
-							playerSourceCount = playerSourceCount + 1
+							hasPlayerSource = true
 
 							local mechanic = module:GetAuraMechanic(spellID)
 							if not mechanic or not CROWD_CONTROL_MECHANICS[mechanic] then
@@ -2599,7 +2600,7 @@ do
 				end
 			end
 
-			if playerSourceCount == 0 then
+			if not hasPlayerSource then
 				if auraContainer:IsAuraGroupEnabled("playerDebuffs") then
 					auraContainer:SetAuraGroupEnabled("playerDebuffs", false)
 				end
@@ -2631,8 +2632,6 @@ do
 			end
 			auraContainer:SetAuraGroupFilterString("playerDebuffs", filterString)
 			auraContainer:SetAuraGroupCandidateFilters("playerDebuffs", candidateFilters)
-			local maxCount = math.min(playerSourceCount, db.player.maxIcons)
-			auraContainer:SetAuraGroupMaxFrameCount("playerDebuffs", maxCount)
 			auraContainer:SetAuraGroupEnabled("playerDebuffs", true)
 		end
 	end
