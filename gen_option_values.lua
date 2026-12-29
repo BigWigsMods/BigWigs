@@ -1263,6 +1263,7 @@ local function parseLua(file)
 						adds = true,
 						health = true,
 						energy = true,
+						flight = true,
 					}
 					for key in next, option_keys do
 						if type(key) == "string" and not custom_options[key] and not key:find("^custom_") and locale[key] == nil then
