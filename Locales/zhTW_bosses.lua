@@ -53,8 +53,8 @@ BigWigsAPI.SetBossModuleLocale("Lightblinded Vanguard", {
 	aura_of_devotion = "奉獻光環", -- Short for Aura of Devotion
 	judgement_blue = "藍色審判", -- B for the Blue icon. 審判+盾猛
 	aura_of_peace = "和平光環", -- Short for Aura of Peace
-	tyrs_wrath_mythic = "吸收+死刑", -- 提爾之盾+死刑宣判，吸收盾/治療吸收盾太長了
-	divine_toll_mythic = "躲開 + 吸收", -- 神聖鳴響+提爾之盾
+	tyrs_wrath_mythic = "吸收+死刑", -- 提爾之怒+死刑宣判，吸收盾/治療吸收盾太長了
+	divine_toll_mythic = "躲開+吸收", -- 神聖鳴響+提爾之怒
 
 	empowered_searing_radiance = "強化熾熱烈光",
 	empowered_searing_radiance_desc = "顯示強化熾熱烈光的計時條。",
@@ -97,8 +97,8 @@ BigWigsAPI.SetBossModuleLocale("Vashnik the Malignant", {
 })
 
 BigWigsAPI.SetBossModuleLocale("The Twin Fangs", {
-	coiling_toxin = "射線", -- Short for Coiling Toxin
-	corrosive_spit = "紅圈", -- Short for Corrosive Spit
+	coiling_toxin = "紅圈", -- 盤繞膿液
+	corrosive_spit = "綠線", -- 腐蝕唾液
 })
 
 BigWigsAPI.SetBossModuleLocale("Ula'tek", {
