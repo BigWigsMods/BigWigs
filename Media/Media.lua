@@ -116,7 +116,7 @@ local voiceMap = {
 	ptBR = {"Português: Padrão (%s)", "Masculino", "Feminino"},
 	ruRU = {"Русский: По умолчанию (%s)", "Мужской", "Женский"},
 	zhCN = {"简体中文:默认(%s)", "男性", "女性"},
-	zhTW = {"繁體中文:預設值(%s)", "男性", "女性"},
+	zhTW = {"繁體中文：預設（%s）", "男性", "女性"},
 }
 
 for locale, info in next, voiceMap do
