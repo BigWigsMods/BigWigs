@@ -33,8 +33,8 @@ L.health = "血量"
 L.health_desc = "启用与首领战斗中血量变化相关的信息。"
 L.energy = "能量"
 L.energy_desc = "启用与首领战斗中各类能量等级信息相关的功能。"
---L.flight = "Flight Timer"
---L.flight_desc = "Show how long a flight will take."
+L.flight = "飞行计时"
+L.flight_desc = "显示飞行所需时间。"
 
 L.already_registered = "|cffff0000警告：|r |cff00ff00%s|r（|cffffff00%s|r）在 BigWigs 中已存在，但该模块仍试图重新注册。这可能是因为更新失败，导致插件文件夹中同时存在两份相同模块的副本。建议删除所有 BigWigs 文件夹并重新安装。"
 
@@ -126,7 +126,7 @@ L.monthNames = {
 	"11月",
 	"12月",
 }
-L.dateFormat = "%1$s，%4$d年%3$d%2$s日" -- Date format: "Monday 1 January 2025" 中文格式1：2025年1月1日，周一 /格式2:周一，2025年1月1日
+L.dateFormat = "%1$s，%4$d年%3$s%2$d日" -- Date format: "Monday 1 January 2025" 中文格式1：2025年1月1日，周一 /格式2:周一，2025年1月1日
 
 -- Media.lua (These are the names of the sounds in the dropdown list in the "sounds" section)
 L.Beware = "当心（奥尔加隆）"
@@ -930,8 +930,8 @@ L.spacing = "间距"
 L.spacingDesc = "调整每个计时条之间的间距。"
 L.visibleBarLimit = "最大可见数量"
 L.visibleBarLimitDesc = "设置同时可见计时条的最大数量。"
---L.backgroundEmptyOnly = "Empty Area Only"
---L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
+L.backgroundEmptyOnly = "仅空白区域显示背景"
+L.backgroundEmptyOnlyDesc = "仅在计时条未填充的区域显示背景，避免背景从半透明的计时条中透出。"
 
 L.localTimer = "本地"
 L.timerFinished = "%s：计时条 [%s] 已结束。"
