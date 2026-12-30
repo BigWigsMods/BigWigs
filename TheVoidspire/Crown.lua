@@ -34,20 +34,12 @@ mod:SetPrivateAuraSounds({
 -- Locals
 --
 
-local function getBarInfoFromKey(key)
-	for _, barInfo in mod:IterateTimelineBars() do
-		if barInfo.key == key then
-			return barInfo
-		end
-	end
-end
-
 local function updateBar(key, callback, duration)
 	local barInfo
-	local oldBarInfo = getBarInfoFromKey(key)
+	local oldBarInfo = mod:GetTimelineBarInfoByKey(key)
 	if oldBarInfo then
-		local oldDuration = type(oldBarInfo.duration) == "table" and oldBarInfo.duration[2] or oldBarInfo.duration
-		mod:StopTimelineBar(oldBarInfo.eventID) -- Stops the bar without running its callbacks
+		local _, oldDuration = mod:GetTimelineBarTimeLeft(oldBarInfo)
+		mod:StopTimelineBar(oldBarInfo) -- Stops the bar without running its callbacks
 
 		barInfo = oldBarInfo
 		barInfo.duration = {duration, oldDuration}
@@ -456,9 +448,6 @@ function mod:TimersMythic(eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.duration = barInfo.duration or eventInfo.duration -- updateBar reads it to extend the bar
-	end
 	return barInfo
 end
 
@@ -650,9 +639,6 @@ function mod:TimersOther(eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.duration = barInfo.duration or eventInfo.duration -- updateBar reads it to extend the bar
-	end
 	return barInfo
 end
 

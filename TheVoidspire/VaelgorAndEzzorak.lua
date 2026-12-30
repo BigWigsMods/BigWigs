@@ -265,7 +265,6 @@ function mod:TimersMythic(eventInfo)
 					end
 					if barInfo then
 						mythicBreathOrRakfang[eventInfo.id] = barInfo
-						barInfo.ignoreState = true -- Handled in :OnTimelineStateChanged
 						barInfo.noStopBar = barInfo.this == self.DreadBreath -- Stopped by :DreadBreath
 					end
 					mythicRakfangHasPassed = false
@@ -664,20 +663,18 @@ function mod:OnTimelineStateChanged(eventId, state)
 				end
 			end
 		end
-		return
+		return true
 	end
 	-- END
 
 	if state ~= 2 then return end
-	for id, barInfo in self:IterateTimelineBars() do
-		if id == eventId then
-			local storedEventInfo = table.remove(storedTimelineEvents, 1)
-			if storedEventInfo and storedEventInfo.duration then
-				if self:IsBeforeRadiantBarrier(storedEventInfo.duration, storedEventInfo.customBuffer) then
-					matchEvent(self, storedEventInfo, barInfo.this(self, storedEventInfo))
-				end
+	local barInfo = self:GetTimelineBarInfo(eventId)
+	if barInfo then
+		local storedEventInfo = table.remove(storedTimelineEvents, 1)
+		if storedEventInfo and storedEventInfo.duration then
+			if self:IsBeforeRadiantBarrier(storedEventInfo.duration, storedEventInfo.customBuffer) then
+				matchEvent(self, storedEventInfo, barInfo.this(self, storedEventInfo))
 			end
-			return
 		end
 	end
 end

@@ -22,6 +22,7 @@ local stageThreeEventCount = 0
 local encounterStart = 0
 local spellCount = {}
 
+local gapDurations = {} -- [key] = duration of the last bar started for a gap
 local gapTimer do
 	local timersMythic = {
 		[1299960] = { [1] = { [43] = 42 } }, -- Toxic Deluge
@@ -405,7 +406,7 @@ function mod:OtherTimeline(eventInfo)
 		elseif rounded == 20 or rounded == 17 or rounded == 21 or rounded == 16 then
 			barInfo = self:Sever()
 			if self:Story() then -- canceled instead of finished
-				barInfo.timer = self:ScheduleTimer("FinishTimelineBar", duration, barInfo)
+				barInfo.finishOnDuration = true
 			end
 		elseif rounded == 85 then
 			barInfo = self:FangsOfTheCoiledAltar()
@@ -439,14 +440,14 @@ function mod:OtherTimeline(eventInfo)
 			elseif rounded == 6 or rounded == 34 then -- 5.5
 				barInfo = self:Dreadmarch(duration)
 				if self:Story() then -- canceled instead of finished
-					barInfo.timer = self:ScheduleTimer("FinishTimelineBar", duration, barInfo)
+					barInfo.finishOnDuration = true
 				end
 			elseif rounded == 20 or rounded == 40 then
 				barInfo = self:Gloombomb()
 			elseif rounded == 32 or rounded == 33 then
 				barInfo = self:SoulSever()
 				if self:Story() then -- canceled instead of finished
-					barInfo.timer = self:ScheduleTimer("FinishTimelineBar", duration, barInfo)
+					barInfo.finishOnDuration = true
 				end
 			end
 		end
@@ -496,7 +497,7 @@ function mod:OtherTimeline(eventInfo)
 			elseif rounded == 29 or rounded == 28 or rounded == 30 or rounded == 33 then
 				barInfo = self:BlightedSever()
 				if self:Story() then -- canceled instead of finished
-					barInfo.timer = self:ScheduleTimer("FinishTimelineBar", duration, barInfo)
+					barInfo.finishOnDuration = true
 				end
 			elseif rounded == 92 or rounded == 91 then
 				barInfo = self:DefilementOfTheCoiledAltar()
@@ -522,8 +523,9 @@ function mod:HandleBar(barInfo, eventInfo)
 			barInfo.gapTimer = gapTimer(barInfo.key, self:RoundNumber(eventInfo.duration, 0))
 		end
 		-- if the normal bar is running, use the existing duration for max time
-		local remaining, total = self:BarTimeLeft(barInfo.msg)
-		barInfo.duration = remaining > 0 and { eventInfo.duration, total } or nil
+		if self:BarTimeLeft(barInfo.msg) > 0 then
+			barInfo.duration = { eventInfo.duration, gapDurations[barInfo.key] }
+		end
 	end
 
 	if barInfo then
@@ -532,6 +534,7 @@ function mod:HandleBar(barInfo, eventInfo)
 			local onFinished = barInfo.onFinished
 			barInfo.onFinished = function(_, ...)
 				if not self:IsWiping() then
+					gapDurations[barInfo.key] = barInfo.gapTimer
 					-- reuse the eventID to set the spell indicator for the next bar
 					self:Bar(barInfo.key, barInfo.gapTimer, CL.count:format(self:GetRename(barInfo.key, barInfo.renamePosition), spellCount[barInfo.key]), nil, barInfo.eventID)
 				end
@@ -540,40 +543,15 @@ function mod:HandleBar(barInfo, eventInfo)
 				end
 			end
 		end
-		if barInfo.key == 1282487 then -- Fangs of the Coiled Altar, ending it is handled in :OnTimelineStateChanged
-			barInfo.ignoreState = true
-		end
 	end
 	return barInfo
 end
 
--- Finish a bar whose event gets canceled instead of finished, unless it already ended
-function mod:FinishTimelineBar(barInfo)
-	for eventID, info in self:IterateTimelineBars() do
-		if info == barInfo then
-			self:StopTimelineBar(eventID, true)
-			return
-		end
-	end
-end
-
 function mod:OnTimelineStateChanged(eventID, state)
-	if state ~= 2 and state ~= 3 then return end
-	local barInfo
-	for id, info in self:IterateTimelineBars() do
-		if id == eventID then
-			barInfo = info
-			break
-		end
-	end
+	if state ~= 3 then return end -- Canceled
+	local barInfo = self:GetTimelineBarInfo(eventID)
 	if not barInfo or barInfo.key ~= 1282487 then return end -- Fangs of the Coiled Altar
 
-	if state == 2 then -- Finished
-		self:StopTimelineBar(eventID, true)
-		return
-	end
-
-	-- Canceled
 	self:StopTimelineBar(eventID)
 
 	-- mythic typically fires the next event before canceling
@@ -596,6 +574,7 @@ function mod:OnTimelineStateChanged(eventID, state)
 			end
 		end, 0.1)
 	end
+	return true -- The bar is already stopped
 end
 
 --------------------------------------------------------------------------------

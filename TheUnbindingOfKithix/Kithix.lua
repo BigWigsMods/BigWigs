@@ -18,7 +18,6 @@ mod:SetBlockedUnitsForWipeHealthCheck({[268201] = true}) -- Mindstinger Egg
 
 
 local durationEventCount = {}
-local trackedBars = {}
 
 local voidswarmCount = 1
 local appendageCount = 1
@@ -113,7 +112,6 @@ end
 function mod:OnEncounterStart()
 	self:SetStage(1)
 	durationEventCount = {}
-	trackedBars = {}
 
 	voidswarmCount = 1
 	appendageCount = 1
@@ -143,11 +141,10 @@ end
 --
 
 -- Some events are Finished and removed immediately and we need to be able to cancel them on
--- phase change. The prototype starts their bar, but they are ended by the module itself.
+-- phase change, so these bars finish when their duration runs out instead of on the event state.
 local function trackBar(barInfo)
 	barInfo.ignoreState = true
-	barInfo.noStopBar = true -- Keep the bar running when the event is removed
-	trackedBars[#trackedBars + 1] = barInfo
+	barInfo.finishOnDuration = true
 	return barInfo
 end
 
@@ -226,7 +223,7 @@ function mod:MythicTimeline(eventInfo)
 		end
 	end
 
-	return self:HandleBar(barInfo, eventInfo)
+	return barInfo
 end
 
 function mod:HeroicTimeline(eventInfo)
@@ -304,7 +301,7 @@ function mod:HeroicTimeline(eventInfo)
 		end
 	end
 
-	return self:HandleBar(barInfo, eventInfo)
+	return barInfo
 end
 
 -- Normal, LFR and Story share stage 1, Story just doesn't have Abyssal Grasp or Unspeakable Horrors
@@ -382,41 +379,20 @@ function mod:EasyTimeline(eventInfo)
 		end
 	end
 
-	return self:HandleBar(barInfo, eventInfo)
-end
-
--- Tracked bars finish when their duration runs out instead of on the event state
-function mod:HandleBar(barInfo, eventInfo)
-	if barInfo and barInfo.noStopBar then
-		local duration = barInfo.duration or eventInfo.duration
-		barInfo.stopTimer = self:ScheduleTimer("EndTrackedBar", type(duration) == "table" and duration[1] or duration, barInfo, true)
-	end
 	return barInfo
 end
 
-function mod:EndTrackedBar(barInfo, isFinished)
-	if barInfo.ended then return end
-	barInfo.ended = true
-	if barInfo.stopTimer then
-		self:CancelTimer(barInfo.stopTimer)
-		barInfo.stopTimer = nil
-	end
-	self:StopBar(barInfo.msg)
-	if isFinished and barInfo.onFinished and self:ShouldShowBars() and not self:IsWiping() then
-		barInfo:onFinished()
-	end
-end
-
 function mod:StopTrackedBars()
-	for i = #trackedBars, 1, -1 do
-		self:EndTrackedBar(trackedBars[i])
-		trackedBars[i] = nil
+	for barInfo in self:IterateTimelineBars() do
+		if barInfo.finishOnDuration then
+			self:StopTimelineBar(barInfo)
+		end
 	end
 end
 
 function mod:OnTimelineStateChanged(_, state)
 	-- everything is canceled when stage 1 ends, but the queued bars aren't tied to their events anymore
-	if state == 3 and self:GetStage() == 1 and next(trackedBars) then -- Canceled
+	if state == 3 and self:GetStage() == 1 then -- Canceled
 		self:StopTrackedBars()
 		-- self:StageTwoStart() -- XXX if this is reliable, we can start the p2 bars early
 	end

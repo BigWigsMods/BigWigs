@@ -30,6 +30,7 @@ local miasmaCount = 1
 local bloodCount = 1
 local injectionCount = 1
 local protovenomCount = 1
+local protovenomBarDuration = 0 -- Duration of the bar we start for Shifting Protovenom
 
 --------------------------------------------------------------------------------
 -- Localization
@@ -127,7 +128,8 @@ function mod:OnEncounterStart()
 		berserkCD = 540
 		self:Bar("berserk", berserkCD, self:GetRename("berserk"), 26662)
 	elseif self:Mythic() then
-		self:Bar(1296878, 36, CL.count:format(self:GetRename(1296878), protovenomCount)) -- Shifting Protovenom
+		protovenomBarDuration = 36
+		self:Bar(1296878, protovenomBarDuration, CL.count:format(self:GetRename(1296878), protovenomCount)) -- Shifting Protovenom
 		berserkCD = 420
 		self:Bar("berserk", berserkCD, self:GetRename("berserk"), 26662)
 	end
@@ -169,7 +171,8 @@ function mod:Timeline(eventInfo)
 			self:Bar(1284588, stasisCD, CL.count:format(self:GetRename(1284588), stage)) -- Vitriolic Stasis
 
 			if self:Mythic() then
-				self:Bar(1296878, 39.9, CL.count:format(self:GetRename(1296878), protovenomCount)) -- Shifting Protovenom
+				protovenomBarDuration = 39.9
+				self:Bar(1296878, protovenomBarDuration, CL.count:format(self:GetRename(1296878), protovenomCount)) -- Shifting Protovenom
 			end
 		end
 	end
@@ -242,25 +245,6 @@ function mod:Timeline(eventInfo)
 	return barInfo
 end
 
-function mod:OnTimelineStateChanged(eventID, state)
-	if state ~= 2 or not self:ShouldShowBars() then return end -- Finished
-	for id, barInfo in self:IterateTimelineBars() do
-		if id == eventID then
-			if barInfo.key == 1296878 then -- Shifting Protovenom, the debuffs go out 5s after the event finishes
-				barInfo.ignoreState = true -- Skip the prototype's finish
-				barInfo.noStopBar = true -- Keep the bar running when the event is removed
-				self:StopBlizzMessages(0.3) -- Vashnik infects players with a [Shifting Protovenom]!
-				-- self:Message(1296878, "red", self:GetRename(1296878, 2))
-				self:ScheduleTimer(function()
-					self:StopBar(barInfo.msg)
-					barInfo:onFinished()
-				end, 5)
-			end
-			return
-		end
-	end
-end
-
 --------------------------------------------------------------------------------
 -- Event Handlers
 --
@@ -286,24 +270,29 @@ function mod:ShiftingProtovenom()
 
 	-- event duration is 20. finishes at 18, Vashnik yells and "casts" for 4s, debuffs apply 1s later at 23
 	-- show timer/message for when debuffs go out
-	local duration = 23
+	local duration = 18
+	local offset = 5
 	-- event fires mid fight, extend the bar we start
-	local remaining, total = self:BarTimeLeft(barText)
-	local newDuration = remaining > 1 and { duration, total } or duration
+	local newDuration = self:BarTimeLeft(barText) > 1 and { duration, protovenomBarDuration - offset } or duration
 	-- show a bar for the next cast on end (since blizzard doesn't)
 	local barOnFinish = self:GetStage() > 1 and protovenomCount < 3 and 41 or nil -- debuff to debuff time
 
-	-- finish is handled in :OnTimelineStateChanged
 	return {
 		duration = newDuration,
+		offset = offset,
 		msg = barText,
 		key = 1296878,
+		onOffset = function()
+			self:StopBlizzMessages(0.3) -- Vashnik infects players with a [Shifting Protovenom]!
+			-- self:Message(1296878, "red", self:GetRename(1296878, 2))
+		end,
 		onFinished = function(barInfo)
 			-- self:StopBlizzMessages(0.3) -- Vashnik infects players with a [Shifting Protovenom]!
 			self:Message(1296878, "red", barText)
 			-- self:PlaySound(1296878, "warning")
 
 			if barOnFinish then
+				protovenomBarDuration = barOnFinish
 				self:Bar(1296878, barOnFinish, CL.count:format(self:GetRename(1296878), protovenomCount), nil, barInfo.eventID)
 			end
 		end,

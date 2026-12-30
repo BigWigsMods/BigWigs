@@ -360,17 +360,13 @@ end
 
 function mod:OnTimelineStateChanged(eventId, state)
 	if state ~= 2 then return end -- Enum.EncounterTimelineEventState.Finished
-	for id, barInfo in self:IterateTimelineBars() do
-		if id == eventId then
-			if not barInfo.skipTracking then -- These are started with the intent to not re-start from their Finished states.
-				local storedEventInfo = table.remove(storedTimelineEvents, 1)
-				if storedEventInfo then
-					local nextBarInfo = barInfo.this(self, storedEventInfo, barInfo.empowered)
-					nextBarInfo.noBar = true
-					self:HandleTimelineEvent(storedEventInfo, nextBarInfo)
-				end
-			end
-			return
+	local barInfo = self:GetTimelineBarInfo(eventId)
+	if barInfo and not barInfo.skipTracking then -- These are started with the intent to not re-start from their Finished states.
+		local storedEventInfo = table.remove(storedTimelineEvents, 1)
+		if storedEventInfo then
+			local nextBarInfo = barInfo.this(self, storedEventInfo, barInfo.empowered)
+			nextBarInfo.noBar = true
+			self:HandleTimelineEvent(storedEventInfo, nextBarInfo)
 		end
 	end
 end

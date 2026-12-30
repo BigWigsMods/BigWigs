@@ -15,7 +15,6 @@ mod:SetStage(1)
 -- Locals
 --
 
-local timedBars = {} -- Throw Junk bars that are ended by a timer, see :Timeline
 
 -- Staging is kind of weird for this fight, stage 1 is unempowered time, with each other stage tied to a empowered turtle phase
 local UNIT_TO_STAGE = {
@@ -162,7 +161,6 @@ end
 --
 
 function mod:OnEncounterStart()
-	timedBars = {}
 	self:SetStage(1)
 	self:ResetCounts()
 	ascensionCount = 1
@@ -175,20 +173,16 @@ function mod:OnEncounterStart()
 	self:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", nil, "boss2")
 	self:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", nil, "boss2")
 
-	self:SetTimelineHandler("QueueTimelineEvent")
+	self:SetTimelineHandler("Timeline", true) -- The stage is worked out from all the events added in the same frame
 end
 
 function mod:ResetCounts()
 	-- Stop Throw Junk on phase
-	local barInfo = next(timedBars)
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		barInfo:onCanceled() -- cancel Fling Fish
-
-		self:CancelTimer(barInfo.timer)
-		barInfo.timer = nil
-
-		timedBars[barInfo] = nil
+	for barInfo in self:IterateTimelineBars() do
+		if barInfo.finishOnDuration then
+			self:StopTimelineBar(barInfo)
+			barInfo:onCanceled() -- cancel Fling Fish
+		end
 	end
 
 	durationEventCount = {}
@@ -206,29 +200,6 @@ end
 --------------------------------------------------------------------------------
 -- Timeline Event Handlers
 --
-
-do
-	local scheduled = nil
-	local events = {}
-	local function dispatch()
-		scheduled = nil
-		for i = 1, #events do
-			local eventInfo = events[i]
-			mod:HandleTimelineEvent(eventInfo, mod:Timeline(eventInfo, events))
-		end
-		table.wipe(events)
-	end
-	-- The stage is worked out from all the events added in the same frame, so they are
-	-- collected here and matched together on the next frame through :HandleTimelineEvent.
-	function mod:QueueTimelineEvent(eventInfo)
-		if not scheduled then
-			scheduled = true
-			C_Timer.After(0, dispatch)
-		end
-		events[#events + 1] = eventInfo
-		return false
-	end
-end
 
 local function ContainsIf(tbl, pred)
 	local delta = 0.5
@@ -292,16 +263,7 @@ function mod:Timeline(eventInfo, events)
 			elseif (rounded == 4 and throwJunkCount == 4) or throwJunkCount > 4 then
 				-- Throw Junk cast with/after the fish cancel instead of finish
 				barInfo.ignoreState = true
-				barInfo.noStopBar = true -- Keep the bar running when the event is removed, the timer below ends it
-				timedBars[barInfo] = true
-				barInfo.timer = self:ScheduleTimer(function()
-					timedBars[barInfo] = nil
-					barInfo.timer = nil
-					self:StopBar(barInfo.msg)
-					if barInfo.onFinished and self:ShouldShowBars() and not self:IsWiping() then
-						barInfo:onFinished()
-					end
-				end, duration)
+				barInfo.finishOnDuration = true
 			end
 		elseif rounded == 30 then
 			barInfo = self:ShreddingShards()

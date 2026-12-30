@@ -23,6 +23,7 @@ local spellCount = {}
 local ignitionCount = 1
 local graspingDepthsCount = 1
 
+local gapDurations = {} -- [key] = duration of the last bar started for a gap
 local gapTimer do
 	local timers = {
 		[1295397] = {  -- Restless Amani
@@ -251,14 +252,16 @@ function mod:Timeline(eventInfo)
 		-- blizzard fires sets of bars on an interval, bridge the gap with a normal bar
 		barInfo.gapTimer = gapTimer(barInfo.key, self:RoundNumber(eventInfo.duration, 1))
 		-- if the normal bar is running, use the existing duration for max time
-		local remaining, total = self:BarTimeLeft(barInfo.msg)
-		barInfo.duration = remaining > 0 and { eventInfo.duration, total } or nil
+		if self:BarTimeLeft(barInfo.msg) > 0 then
+			barInfo.duration = { eventInfo.duration, gapDurations[barInfo.key] }
+		end
 	end
 
 	if barInfo and barInfo.gapTimer then
 		-- Start the next bar when this one finishes
 		local onFinished = barInfo.onFinished
 		barInfo.onFinished = function(_, eventID, ...)
+			gapDurations[barInfo.key] = barInfo.gapTimer
 			-- reuse the eventID to set the spell indicator for the next bar
 			self:Bar(barInfo.key, barInfo.gapTimer, CL.count:format(self:GetRename(barInfo.key, barInfo.renamePosition), spellCount[barInfo.key]), nil, eventID)
 			if onFinished then

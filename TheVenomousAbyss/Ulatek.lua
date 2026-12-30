@@ -346,14 +346,14 @@ function mod:MythicTimeline(eventInfo)
 			barInfo = self:SpectralCoilsMythic(duration)
 		elseif rounded == 45 then
 			barInfo = self:MephiticThrash()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 50 then
 			barInfo = self:CausticWaves()
 		elseif rounded == 69 then
 			barInfo = self:ToxicIncubation()
 			barInfo.ignoreState = true
 			barInfo.duration = duration + 14 -- 83
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, barInfo.duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 77 then
 			barInfo = self:SubmergeP1()
 		elseif rounded == 139 or rounded == 118 then -- p1, p2
@@ -365,24 +365,24 @@ function mod:MythicTimeline(eventInfo)
 				barInfo = self:ToxicIncubation()
 				barInfo.ignoreState = true
 				barInfo.duration = duration + 14 -- 15
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, barInfo.duration)
+				barInfo.finishOnDuration = true
 			elseif count == 2 then
 				local wombCD = duration + 2.1
 				local wombBarInfo = self:ToxicWomb()
+				wombBarInfo.finishOnDuration = true
 				self:HandleBar(wombBarInfo, {duration = wombCD})
-				wombBarInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(wombBarInfo, true) end, wombCD)
 
 				barInfo = self:CallOfTheSerpent()
 				barInfo.ignoreState = true
 				barInfo.duration = duration + 3 -- 5
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, barInfo.duration)
+				barInfo.finishOnDuration = true
 			end
 		elseif rounded == 57 then
 			durationEventCount[rounded] = (durationEventCount[rounded] or 0) + 1
 			local count = durationEventCount[rounded]
 			if count == 1 then
 				barInfo = self:MephiticThrash()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 2 then
 				barInfo = self:CausticWaves()
 			end
@@ -392,13 +392,13 @@ function mod:MythicTimeline(eventInfo)
 			if count == 1 then
 				local wombCD = duration + 1.3
 				local wombBarInfo = self:ToxicWomb()
+				wombBarInfo.finishOnDuration = true
 				self:HandleBar(wombBarInfo, {duration = wombCD})
-				wombBarInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(wombBarInfo, true) end, wombCD)
 
 				barInfo = self:CallOfTheSerpent()
 				barInfo.ignoreState = true
 				barInfo.duration = duration -- + 3 -- 71
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, barInfo.duration)
+				barInfo.finishOnDuration = true
 			elseif count == 2 then
 				barInfo = self:MothersWrath()
 			end
@@ -436,14 +436,14 @@ function mod:MythicTimeline(eventInfo)
 			if rounded == 5 then
 				local wombCD = 57
 				local wombBarInfo = self:ToxicWomb()
+				wombBarInfo.finishOnDuration = true
 				self:HandleBar(wombBarInfo, {duration = wombCD})
-				wombBarInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(wombBarInfo, true) end, wombCD)
 			end
 
 			barInfo = self:CallOfTheSerpent()
 			-- barInfo.ignoreState = true
 			-- barInfo.duration = duration + 3 -- 5
-			-- barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, barInfo.duration)
+			-- barInfo.finishOnDuration = true
 		elseif rounded == 10 or rounded == 85 or rounded == 68 then
 			barInfo = self:MothersWrath()
 		elseif rounded == 25 or rounded == 64 or rounded == 104 then
@@ -453,27 +453,27 @@ function mod:MythicTimeline(eventInfo)
 				barInfo = self:ToxicIncubation()
 				barInfo.ignoreState = true
 				barInfo.duration = duration + 14 -- 15
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, barInfo.duration)
+				barInfo.finishOnDuration = true
 			elseif count == 3 then
 				barInfo = self:CausticWaves()
 			end
 		elseif rounded == 50 or rounded == 44 then
 			barInfo = self:CausticWaves()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 51 or rounded == 61 or rounded == 52 then
 			barInfo = self:CirclingPrey()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 67 or rounded == 53 then
 			barInfo = self:SubmergeP3()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 
 		elseif rounded == 60 then
 			if count == 2 then
 				barInfo = self:CirclingPrey()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 3 then
 				barInfo = self:SubmergeP3()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			end
 		end
 	end
@@ -512,14 +512,14 @@ function mod:HeroicTimeline(eventInfo)
 			barInfo = self:SpectralCoils(duration)
 		elseif rounded == 35 then
 			barInfo = self:MephiticThrash()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 42 then
 			barInfo = self:CausticWaves()
 		elseif rounded == 62 then
 			barInfo = self:SubmergeP1()
 		elseif rounded == 72 then
 			barInfo = self:CallOfTheSerpent()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 129 or rounded == 118 then -- p1, p2
 			barInfo = self:RageOfTheShackled()
 		elseif rounded == 52 then
@@ -527,7 +527,7 @@ function mod:HeroicTimeline(eventInfo)
 			local count = durationEventCount[rounded]
 			if count == 1 then
 				barInfo = self:MephiticThrash()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 2 then
 				barInfo = self:CausticWaves()
 			end
@@ -570,23 +570,23 @@ function mod:HeroicTimeline(eventInfo)
 			barInfo = self:SerpentsBite()
 		elseif rounded == 50 or rounded == 55 or rounded == 44 then
 			barInfo = self:CausticWaves()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 51 or rounded == 61 or rounded == 52 then
 			barInfo = self:CirclingPrey()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 67 or rounded == 53 then
 			barInfo = self:SubmergeP3()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 
 		elseif rounded == 60 then
 			if count == 2 then
 				barInfo = self:CirclingPrey()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 3 then
 				barInfo = self:CallOfTheSerpent()
 			elseif count == 4 then
 				barInfo = self:SubmergeP3()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 5 then
 				barInfo = self:SerpentsBite()
 			end
@@ -634,15 +634,15 @@ function mod:EasyTimeline(eventInfo)
 				barInfo = self:MothersWrath()
 			elseif count == 2 then
 				barInfo = self:CallOfTheSerpent()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			end
 		elseif rounded == 35 or rounded == 41 then
 			barInfo = self:MephiticThrash()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 
 		elseif rounded == 30 or rounded == 40 then
 			barInfo = self:VirulentSpit()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 			if rounded == 30 then -- start initial doomwarden timers, updated on first cast / interrupt on the players side
 				self:Bar(1290779, 13.5) -- Malice
 				self:Bar(1301117, 27) -- Grasping Fangs
@@ -670,7 +670,7 @@ function mod:EasyTimeline(eventInfo)
 			barInfo = self:FuryUnleashed()
 		elseif rounded == 60 then
 			barInfo = self:CausticWaves()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 25 or rounded == 61 then
 			barInfo = self:SerpentsBite()
 		elseif rounded == 200 then
@@ -679,7 +679,7 @@ function mod:EasyTimeline(eventInfo)
 			barInfo = self:MothersWrath()
 		elseif rounded == 57 then
 			barInfo = self:SubmergeP3()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 5 or rounded == 63 then
 			barInfo = self:CallOfTheSerpent()
 		elseif rounded == 47 then
@@ -692,7 +692,7 @@ function mod:EasyTimeline(eventInfo)
 				barInfo = self:CausticWaves()
 			end
 			if barInfo then
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			end
 		elseif rounded == 65 then
 			if count == 1 then
@@ -707,22 +707,22 @@ function mod:EasyTimeline(eventInfo)
 				barInfo = self:SubmergeP3()
 			end
 			if barInfo then
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			end
 		elseif rounded == 40 then
 			if count == 2 then
 				barInfo = self:CausticWaves()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 3 then
 				barInfo = self:SerpentsBite()
 			end
 		elseif rounded == 66 then
 			if count == 1 then
 				barInfo = self:CirclingPrey()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 2 then
 				barInfo = self:SubmergeP3()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 3 then
 				barInfo = self:SerpentsBite()
 			end
@@ -760,7 +760,7 @@ function mod:StoryTimeline(eventInfo)
 			barInfo = self:MothersWrath()
 		elseif rounded == 20 then
 			barInfo = self:CallOfTheSerpent()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 145 then
 			barInfo = self:RageOfTheShackled()
 		elseif rounded == 70 then
@@ -768,7 +768,7 @@ function mod:StoryTimeline(eventInfo)
 			local count = durationEventCount[rounded]
 			if count == 1 then
 				barInfo = self:CallOfTheSerpent()
-				barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+				barInfo.finishOnDuration = true
 			elseif count == 2 then
 				barInfo = self:SpectralCoils(duration)
 			elseif count == 3 then
@@ -804,14 +804,14 @@ function mod:StoryTimeline(eventInfo)
 				wavesSubcount = wavesSubcount + 1
 				barInfo = self:CausticWaves(wavesSubcount)
 			end
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 20 then
 			wavesSubcount = 1
 			barInfo = self:CausticWaves(wavesSubcount)
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 38 then
 			barInfo = self:SubmergeP3()
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 30 then
 			if count == 2 then
 				barInfo = self:CirclingPrey()
@@ -819,7 +819,7 @@ function mod:StoryTimeline(eventInfo)
 				wavesSubcount = 1
 				barInfo = self:CausticWaves(wavesSubcount)
 			end
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 46 then
 			if count == 1 then
 				barInfo = self:CallOfTheSerpent()
@@ -827,14 +827,14 @@ function mod:StoryTimeline(eventInfo)
 				wavesSubcount = 1
 				barInfo = self:CausticWaves(wavesSubcount)
 			end
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		elseif rounded == 50 or rounded == 40 then
 			if count % 2 == 1 then
 				barInfo = self:CirclingPrey()
 			else
 				barInfo = self:SubmergeP3()
 			end
-			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+			barInfo.finishOnDuration = true
 		end
 	end
 
@@ -850,6 +850,9 @@ function mod:HandleBar(barInfo, eventInfo)
 		local duration = barInfo.duration or (eventInfo and eventInfo.duration)
 		-- delay extends the duration (ie, to correspond to the end of a cast instead of the start)
 		local delay = barInfo.delay or 0
+		if barInfo.finishOnDuration then
+			barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, type(duration) == "table" and duration[1] or duration)
+		end
 		if delay ~= 0 then
 			if type(duration) == "table" then
 				duration[1] = duration[1] + delay
@@ -868,7 +871,7 @@ function mod:HandleBar(barInfo, eventInfo)
 		if eventID ~= 0 then
 			activeBars[eventID] = barInfo
 		end
-		return {key = barInfo.key, msg = barInfo.msg, noBar = true, noStopBar = true, ignoreState = true}
+		return {key = barInfo.key, msg = barInfo.msg, noBar = true, ignoreState = true}
 	end
 	return barInfo
 end
@@ -1363,7 +1366,7 @@ function mod:SpectralCoils(duration)
 			self:Bar(1300530, 10.5, L.count_amount_side:format(self:GetRename(1300530), 2, 2, self:GetRename(1300530, 2))) -- left
 		end,
 	}
-	barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+	barInfo.finishOnDuration = true
 	return barInfo
 end
 
@@ -1398,7 +1401,7 @@ function mod:SpectralCoilsMythic(duration)
 			self:PlaySound(1300530, "alert")
 		end,
 	}
-	barInfo.timer = self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+	barInfo.finishOnDuration = true
 	return barInfo
 end
 
@@ -1538,7 +1541,7 @@ function mod:VirulentSpit(duration, count)
 		end,
 	}
 	if duration then
-		self:ScheduleTimer(function() self:StopModuleBar(barInfo, true) end, duration)
+		barInfo.finishOnDuration = true
 	end
 
 	return barInfo

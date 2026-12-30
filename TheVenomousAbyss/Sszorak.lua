@@ -132,11 +132,7 @@ function mod:Timeline(eventInfo)
 			-- this gets finished when the debuffs go out for the previous cast x.x
 			barInfo = self:RagingCrosswinds()
 			barInfo.ignoreState = true
-			barInfo.noStopBar = true -- Keep the bar running when the event is removed, the timer below ends it
-			self:ScheduleTimer(function()
-				self:StopBar(barInfo.msg)
-				barInfo:onFinished()
-			end, duration)
+			barInfo.finishOnDuration = true
 		end
 	end
 
