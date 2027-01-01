@@ -1526,22 +1526,14 @@ do
 				if soundOnAppliedDose then
 					auraDataTable[auraIndex].soundOnAppliedDose = soundOnAppliedDose
 				end
-				if GetSpellDispelType then -- XXX remove check when all clients support GetSpellDispelType
-					for spellIDPosition = 1, numSpellIDs do
-						local dispelTypeID = GetSpellDispelType(auraDataTable[auraIndex][spellIDPosition])
-						if dispelTypeID then
-							auraDataTable[auraIndex].dispel = dispelTypeNames[dispelTypeID]
-							break
-						end
+				if GetSpellDispelType and GetSpellMechanic then -- XXX remove check when all clients support GetSpellDispelType and GetSpellMechanic
+					local dispelTypeID = GetSpellDispelType(auraDataTable[auraIndex][1])
+					if dispelTypeID then
+						auraDataTable[auraIndex].dispel = dispelTypeNames[dispelTypeID]
 					end
-				end
-				if GetSpellMechanic then -- XXX remove check when all clients support GetSpellMechanic
-					for spellIDPosition = 1, numSpellIDs do
-						local mechanicID = GetSpellMechanic(auraDataTable[auraIndex][spellIDPosition])
-						if mechanicID then
-							auraDataTable[auraIndex].mechanic = mechanicNames[mechanicID]
-							break
-						end
+					local mechanicID = GetSpellMechanic(auraDataTable[auraIndex][1])
+					if mechanicID then
+						auraDataTable[auraIndex].mechanic = mechanicNames[mechanicID]
 					end
 				end
 			end
