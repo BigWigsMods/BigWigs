@@ -40,6 +40,7 @@ end or isRetail and C_EncounterJournal.GetSectionInfo or function(key)
 end
 local UnitPosition, UnitIsConnected, UnitInPartyIsAI, UnitClass, UnitTokenFromGUID = UnitPosition, UnitIsConnected, UnitInPartyIsAI, UnitClass, loader.UnitTokenFromGUID
 local GetSpellName, GetSpellTexture, GetTime = loader.GetSpellName, loader.GetSpellTexture, GetTime
+local GetSpellDispelType, GetSpellMechanic = loader.GetSpellDispelType, loader.GetSpellMechanic
 local GetClassColor = C_ClassColor and C_ClassColor.GetClassColor -- XXX [Mainline:✓ MoP:✗ Wrath:✗ Vanilla:✗]
 local UnitSpellTargetName, UnitSpellTargetClass, PlayerIsSpellTarget = UnitSpellTargetName, UnitSpellTargetClass, PlayerIsSpellTarget
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
@@ -1406,6 +1407,21 @@ do
 			["none"] = "None",
 		}
 
+		local dispelTypeNames = { -- SpellDispelType db2
+			[1] = "magic", [2] = "curse", [3] = "disease", [4] = "poison", [11] = "bleed",
+		}
+		local mechanicNames = { -- SpellMechanic db2
+			[1] = "charmed", [2] = "disoriented", [3] = "disarmed", [4] = "distracted",
+			[5] = "fleeing", [6] = "knockbacked", [7] = "rooted", [8] = "slowed",
+			[9] = "silenced", [10] = "asleep", [11] = "snared", [12] = "stunned",
+			[13] = "frozen", [14] = "incapacitated", [15] = "bleeding", [16] = "healing",
+			[17] = "polymorphed", [18] = "banished", [19] = "shielded", [20] = "shackled",
+			[21] = "mounted", [22] = "infected", [23] = "turned", [24] = "horrified",
+			[25] = "invulnerable", [26] = "interrupted", [27] = "dazed", [28] = "discovery",
+			[29] = "invulnerable", [30] = "sapped", [31] = "enraged", [32] = "wounded",
+			[33] = "infected", [34] = "infected", [35] = "infected", [36] = "taunted",
+		}
+
 		--- Assign aura data to this module.
 		-- @param auraDataTable the table storing the aura data
 		function boss:SetAuraData(auraDataTable)
@@ -1435,6 +1451,24 @@ do
 				local soundOnAppliedDose = convertShortNamesToLSM[auraDataTable[auraIndex].soundOnAppliedDose]
 				if soundOnAppliedDose then
 					auraDataTable[auraIndex].soundOnAppliedDose = soundOnAppliedDose
+				end
+				if GetSpellDispelType then -- XXX remove check when all clients support GetSpellDispelType
+					for spellIDPosition = 1, numSpellIDs do
+						local dispelTypeID = GetSpellDispelType(auraDataTable[auraIndex][spellIDPosition])
+						if dispelTypeID then
+							auraDataTable[auraIndex].dispel = dispelTypeNames[dispelTypeID]
+							break
+						end
+					end
+				end
+				if GetSpellMechanic then -- XXX remove check when all clients support GetSpellMechanic
+					for spellIDPosition = 1, numSpellIDs do
+						local mechanicID = GetSpellMechanic(auraDataTable[auraIndex][spellIDPosition])
+						if mechanicID then
+							auraDataTable[auraIndex].mechanic = mechanicNames[mechanicID]
+							break
+						end
+					end
 				end
 			end
 			auraDataTable.spellIDToIndex = spellIDToIndex
