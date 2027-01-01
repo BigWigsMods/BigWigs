@@ -1529,11 +1529,21 @@ do
 				if GetSpellDispelType and GetSpellMechanic then -- XXX remove check when all clients support GetSpellDispelType and GetSpellMechanic
 					local dispelTypeID = GetSpellDispelType(auraDataTable[auraIndex][1])
 					if dispelTypeID then
-						auraDataTable[auraIndex].dispel = dispelTypeNames[dispelTypeID]
+						local dispel = dispelTypeNames[dispelTypeID]
+						if dispel then
+							auraDataTable[auraIndex].dispel = dispel
+						else
+							core:Error(("Module %q has aura %d with unknown dispel type ID %d."):format(self.moduleName, auraDataTable[auraIndex][1], dispelTypeID))
+						end
 					end
 					local mechanicID = GetSpellMechanic(auraDataTable[auraIndex][1])
 					if mechanicID then
-						auraDataTable[auraIndex].mechanic = mechanicNames[mechanicID]
+						local mechanic = mechanicNames[mechanicID]
+						if mechanic then
+							auraDataTable[auraIndex].mechanic = mechanic
+						else
+							core:Error(("Module %q has aura %d with unknown mechanic ID %d."):format(self.moduleName, auraDataTable[auraIndex][1], mechanicID))
+						end
 					end
 				end
 			end
