@@ -167,6 +167,18 @@ files["Plugins/BossBlock.lua"].ignore = {
 files["Plugins/Break.lua"].ignore = {
 	"113/time",
 }
+files["Plugins/EventLog.lua"].ignore = {
+	"113/ChatFontNormal",
+	"113/GameFontHighlightSmall",
+	"113/GameFontNormalSmall",
+	"113/GameTooltip",
+	"113/IsControlKeyDown",
+	"113/IsShiftKeyDown",
+	"113/MenuResponse",
+	"113/MenuUtil",
+	"113/PlaySound",
+	"113/UISpecialFrames",
+}
 files["Plugins/InfoBox.lua"].ignore = {
 	"113/C_DurationUtil",
 	"113/C_StringUtil",
@@ -361,6 +373,7 @@ globals = {
 	"BigWigsLoader",
 	"BigWigsOptions",
 	"BigWigsStatsDB",
+	"BigWigsEventLogDB",
 	"BigWigsKrosusFirstBeamWasLeft", -- Legion/Nighthold/Krosus.lua
 	"BuyMerchantItem", -- LittleWigs/Shadowlands/Tazavesh/Trash.lua
 	"C_EncounterJournal",

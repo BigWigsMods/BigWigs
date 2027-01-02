@@ -16,8 +16,6 @@ mod:SetStage(1)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 
 local durationEventCount = {}
 local isIntermission = false
@@ -32,6 +30,7 @@ local miasmaCount = 1
 local bloodCount = 1
 local injectionCount = 1
 local protovenomCount = 1
+local protovenomBarDuration = 0 -- Duration of the bar we start for Shifting Protovenom
 
 --------------------------------------------------------------------------------
 -- Localization
@@ -103,15 +102,7 @@ end
 -- Initialization
 --
 
-function mod:OnBossEnable()
-	backupBars = {}
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
 	self:SetStage(1)
 	durationEventCount = {}
 	isIntermission = false
@@ -137,10 +128,13 @@ function mod:OnEncounterStart()
 		berserkCD = 540
 		self:Bar("berserk", berserkCD, self:GetRename("berserk"), 26662)
 	elseif self:Mythic() then
-		self:Bar(1296878, 36, CL.count:format(self:GetRename(1296878), protovenomCount)) -- Shifting Protovenom
+		protovenomBarDuration = 36
+		self:Bar(1296878, protovenomBarDuration, CL.count:format(self:GetRename(1296878), protovenomCount)) -- Shifting Protovenom
 		berserkCD = 420
 		self:Bar("berserk", berserkCD, self:GetRename("berserk"), 26662)
 	end
+
+	self:SetTimelineHandler("Timeline")
 end
 
 -- Blizzard adds then cancels a few seconds later if they aren't going to happen which messes up counts.
@@ -152,8 +146,7 @@ end
 -- Timeline Event Handlers
 --
 
-function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:Timeline(eventInfo)
 	local barInfo = nil
 
 	local stage = self:GetStage()
@@ -178,7 +171,8 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 			self:Bar(1284588, stasisCD, CL.count:format(self:GetRename(1284588), stage)) -- Vitriolic Stasis
 
 			if self:Mythic() then
-				self:Bar(1296878, 39.9, CL.count:format(self:GetRename(1296878), protovenomCount)) -- Shifting Protovenom
+				protovenomBarDuration = 39.9
+				self:Bar(1296878, protovenomBarDuration, CL.count:format(self:GetRename(1296878), protovenomCount)) -- Shifting Protovenom
 			end
 		end
 	end
@@ -248,67 +242,7 @@ function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.eventID = eventInfo.id
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration or eventInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
-		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local state = C_EncounterTimeline.GetEventState(eventID)
-
-	local barInfo = activeBars[eventID]
-	if barInfo then
-
-		if barInfo.key == 1296878 and state == 2 and self:ShouldShowBars() then -- Shifting Protovenom Finished
-			self:StopBlizzMessages(0.3) -- Vashnik infects players with a [Shifting Protovenom]!
-			-- self:Message(1296878, "red", self:GetRename(1296878, 2))
-			self:ScheduleTimer(function()
-				self:StopBar(barInfo.msg)
-				barInfo:onFinished()
-			end, 5)
-			return true -- skip state
-		end
-
-		if state == 2 then -- Finished
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onFinished and self:ShouldShowBars() then
-				barInfo:onFinished()
-			end
-		elseif state == 3 then -- Canceled
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onCanceled and self:ShouldShowBars() then
-				barInfo:onCanceled()
-			end
-		end
-	elseif backupBars[eventID] then
-		if state == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif state == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif state == 2 or state == 3 then -- Enum.EncounterTimelineEventState.Finished / Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	activeBars[eventID] = nil
-	backupBars[eventID] = nil
+	return barInfo
 end
 
 --------------------------------------------------------------------------------
@@ -336,24 +270,29 @@ function mod:ShiftingProtovenom()
 
 	-- event duration is 20. finishes at 18, Vashnik yells and "casts" for 4s, debuffs apply 1s later at 23
 	-- show timer/message for when debuffs go out
-	local duration = 23
+	local duration = 18
+	local offset = 5
 	-- event fires mid fight, extend the bar we start
-	local remaining, total = self:BarTimeLeft(barText)
-	local newDuration = remaining > 1 and { duration, total } or duration
+	local newDuration = self:BarTimeLeft(barText) > 1 and { duration, protovenomBarDuration - offset } or duration
 	-- show a bar for the next cast on end (since blizzard doesn't)
 	local barOnFinish = self:GetStage() > 1 and protovenomCount < 3 and 41 or nil -- debuff to debuff time
 
-	-- finish is handled in OnTimelineEventChanged
 	return {
 		duration = newDuration,
+		offset = offset,
 		msg = barText,
 		key = 1296878,
+		onOffset = function()
+			self:StopBlizzMessages(0.3) -- Vashnik infects players with a [Shifting Protovenom]!
+			-- self:Message(1296878, "red", self:GetRename(1296878, 2))
+		end,
 		onFinished = function(barInfo)
 			-- self:StopBlizzMessages(0.3) -- Vashnik infects players with a [Shifting Protovenom]!
 			self:Message(1296878, "red", barText)
 			-- self:PlaySound(1296878, "warning")
 
 			if barOnFinish then
+				protovenomBarDuration = barOnFinish
 				self:Bar(1296878, barOnFinish, CL.count:format(self:GetRename(1296878), protovenomCount), nil, barInfo.eventID)
 			end
 		end,

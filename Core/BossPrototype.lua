@@ -591,18 +591,433 @@ function boss:Error(message, chatOnly)
 end
 
 do
-	local unhandledEventString = "TL event after %.1fs (stage %s), %s (%d), duration was %s."
-	--- Print an error message with event information after the encounter has ended
+	--- Report a timeline event the module could not map. The event log records it, and a single
+	-- message pointing at /bwlog is printed after the encounter has ended.
 	-- @param eventInfo The event information table from the ENCOUNTER_TIMELINE_EVENT_ADDED events
 	function boss:ErrorForTimelineEvent(eventInfo)
+		self:SendMessage("BigWigs_TimelineEventUnmatched", self, eventInfo) -- For the event log, sent regardless of the timers mode
 		local option = plugins.Timeline and plugins.Timeline.db.profile.timersMode
-		if option ~= "dev" and option ~= "enhanced" then -- only error with debug info if we are showing enhanced info
+		if option ~= "dev" and option ~= "enhanced" then -- only tell the user if we are showing enhanced info
 			return
 		end
 		local stage = self:GetStage() or 0
-		local eventErrorMessage = unhandledEventString:format(GetTime() - self.stageTime, stage, eventInfo.spellName, eventInfo.spellID, eventInfo.duration)
-		self:Error(eventErrorMessage, true)
+		self.unmappedTimelineEvents = true
 		self:Debug(("TL event ID %d after %.1fs (stage %s) was missed."):format(eventInfo.id, GetTime() - self.stageTime, stage))
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Timeline events
+-- @section timeline
+--
+
+local resetTimelineData, cleanupTimelineData
+do
+	local GetEventState = isRetail and C_EncounterTimeline.GetEventState or nil
+	local sourceEncounter = 0 -- Enum.EncounterTimelineEventSource.Encounter
+	local stateActive, statePaused, stateFinished, stateCanceled = 0, 1, 2, 3 -- Enum.EncounterTimelineEventState
+	local backupBarText = "[B] %s"
+	local invalidHandler = "Module %q tried to set an invalid timeline handler. Expected a method name or function, got %s."
+	local missingMethod = "Module %q tried to set the timeline handler to the method %q, but it doesn't exist in the module."
+
+	local timelineHandlers = {} -- [module] = {func = method name or function used to match events, batched = boolean}
+	local timelineBars = {} -- [module] = {[barInfo] = true}, every bar that hasn't ended
+	local timelineBarsByID = {} -- [module] = {[eventId] = barInfo}, only while the event exists, ids are reused
+	local backupTimelineBars = {} -- [module] = {[eventId] = true}
+	local timelineBatches = {} -- [module] = events waiting to be matched together
+
+	function resetTimelineData(module)
+		timelineBars[module] = {}
+		timelineBarsByID[module] = {}
+		backupTimelineBars[module] = {}
+		timelineBatches[module] = nil
+	end
+
+	function cleanupTimelineData(module)
+		local backupBars = backupTimelineBars[module]
+		if backupBars then
+			for eventId in next, backupBars do
+				module:SendMessage("BigWigs_StopBar", nil, nil, eventId)
+			end
+		end
+		timelineHandlers[module] = nil
+		timelineBars[module] = nil
+		timelineBarsByID[module] = nil
+		backupTimelineBars[module] = nil
+		timelineBatches[module] = nil
+	end
+
+	--- Set the function this module uses to match encounter timeline events to spells.
+	-- Also registers the module for the ENCOUNTER_TIMELINE_EVENT_* events.
+	--
+	-- The handler is called with the event information table and returns one of:
+	--
+	-- * a `barInfo` table when the event was matched, a bar is started and tracked until it ends
+	-- * `false` when the event should be ignored
+	-- * `nil` when the event is unknown, a backup bar is shown and the event is reported
+	--
+	-- The fields of `barInfo` a module can set:
+	--
+	-- * `key` the option key
+	-- * `msg` the bar text
+	-- * `icon` the bar icon
+	-- * `duration` replaces the duration of the event, a number or {remaining duration, max duration, max queue duration}
+	-- * `queue` if true, the bar waits at zero until the event ends instead of for the queue time of the event (`:CDBar` instead of `:Bar`)
+	-- * `offset` seconds to keep the bar running after the event finishes, added to the duration
+	-- * `finishOnDuration` if true, the bar finishes when its duration (without the offset) runs out, unless its event ends it first
+	-- * `ignoreState` if true, the bar isn't affected by the state of the event
+	-- * `noBar` if true, no bar is started, for modules that start the bar themselves
+	-- * `noStopBar` if true, the bar isn't stopped when it ends
+	-- * `onOffset` called when the event finishes and the bar still has its offset to go
+	-- * `onFinished` called when the bar finishes, after the offset
+	-- * `onCanceled` called when the event is canceled
+	--
+	-- The callbacks are called with `barInfo, eventId, module`. The prototype adds `eventID`, `startTime` and `endTime`,
+	-- the times are moved when the event was paused.
+	--
+	-- A module can define `:OnTimelineStateChanged(eventId, state)`, which is called before a state change is processed.
+	-- Return true to stop the prototype from processing it, the module then has to end the bar using `:StopTimelineBar`.
+	-- @param func method name or function used to match events within Timeline events
+	-- @bool[opt] batched if true, all the events added in the same frame are matched together on the next frame.
+	-- The handler is still called for every event, with a table of all the events in the batch as the second argument.
+	function boss:SetTimelineHandler(func, batched)
+		local funcType = type(func)
+		if funcType ~= "string" and funcType ~= "function" then
+			core:Error(format(invalidHandler, self.moduleName, funcType))
+			return
+		elseif funcType == "string" and not self[func] then
+			core:Error(format(missingMethod, self.moduleName, func))
+			return
+		end
+		timelineHandlers[self] = {func = func, batched = batched}
+		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "OnTimelineEventAdded")
+		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", "OnTimelineEventStateChanged")
+		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED", "OnTimelineEventRemoved")
+	end
+
+	local function runCallback(module, barInfo, callback)
+		if callback and module:ShouldShowBars() and (callback == barInfo.onCanceled or not module:IsWiping()) then
+			callback(barInfo, barInfo.eventID, module)
+		end
+	end
+
+	--- Check whether any bar matched by this module's timeline handler is still running.
+	-- A gap with none running usually means the boss is between phases.
+	-- @return boolean
+	function boss:HasActiveTimelineBars()
+		local bars = timelineBars[self]
+		return bars ~= nil and next(bars) ~= nil
+	end
+
+	local noBars = {}
+	--- Iterate over the bars matched by this module's timeline handler that are still running.
+	-- Bars can be stopped while iterating, but not started.
+	-- @usage for barInfo in self:IterateTimelineBars() do ... end
+	function boss:IterateTimelineBars()
+		return next, timelineBars[self] or noBars
+	end
+
+	--- Get the bar info that was matched for a timeline event.
+	-- @number eventId the timeline event id
+	-- @return barInfo, or nil if the event wasn't matched or has ended
+	function boss:GetTimelineBarInfo(eventId)
+		local bars = timelineBarsByID[self]
+		return bars and bars[eventId]
+	end
+
+	--- Get the time left on a bar matched by this module's timeline handler, including its offset.
+	-- Unlike `:BarTimeLeft` this also works when the user has disabled the bar.
+	-- @param barInfo the bar info
+	-- @return remaining duration, max duration
+	function boss:GetTimelineBarTimeLeft(barInfo)
+		if barInfo.ended or not barInfo.endTime then return 0, 0 end
+		local remaining = barInfo.endTime - (barInfo.pausedAt or GetTime())
+		return remaining > 0 and remaining or 0, barInfo.maxTime
+	end
+
+	do
+		local function sortByEndTime(a, b)
+			local now = GetTime()
+			return a.endTime - (a.pausedAt or now) < b.endTime - (b.pausedAt or now)
+		end
+
+		--- Get the running bar matched by this module's timeline handler for an option key.
+		-- @param key the option key
+		-- @return barInfo of the bar closest to expiring, or nil if there are none
+		-- @return if there are multiple bars, a table of all of them sorted by the time left
+		function boss:GetTimelineBarInfoByKey(key)
+			local found
+			for barInfo in self:IterateTimelineBars() do
+				if barInfo.key == key then
+					found = found or {}
+					found[#found+1] = barInfo
+				end
+			end
+			if not found then return end
+			if #found == 1 then
+				return found[1]
+			end
+			table.sort(found, sortByEndTime)
+			return found[1], found
+		end
+	end
+
+	local function cancelBarTimers(module, barInfo)
+		if barInfo.finishTimer then
+			module:CancelTimer(barInfo.finishTimer)
+			barInfo.finishTimer = nil
+		end
+		if barInfo.offsetTimer then
+			module:CancelTimer(barInfo.offsetTimer)
+			barInfo.offsetTimer = nil
+		end
+	end
+
+	local function endBar(module, barInfo, callback)
+		barInfo.ended = true
+		cancelBarTimers(module, barInfo)
+		timelineBars[module][barInfo] = nil
+		if timelineBarsByID[module][barInfo.eventID] == barInfo then
+			timelineBarsByID[module][barInfo.eventID] = nil
+		end
+		if not barInfo.noStopBar then
+			module:StopBar(barInfo.msg)
+		end
+		runCallback(module, barInfo, callback)
+	end
+
+	--- Stop a bar matched by this module's timeline handler and stop tracking it.
+	-- @param bar the timeline event id, or the bar info
+	-- @bool[opt] runCallbacks if true, the `onFinished` callback is called
+	function boss:StopTimelineBar(bar, runCallbacks)
+		local barInfo = bar
+		if type(bar) ~= "table" then
+			barInfo = self:GetTimelineBarInfo(bar)
+		end
+		if not barInfo or not barInfo.startTime or barInfo.ended or not timelineBars[self] then return end
+		endBar(self, barInfo, runCallbacks and barInfo.onFinished)
+	end
+
+	-- The event finished or the duration ran out, whichever is first
+	local function finishBar(module, barInfo)
+		if barInfo.ended or barInfo.offsetTimer then return end
+		cancelBarTimers(module, barInfo)
+		if barInfo.offset then
+			barInfo.offsetTimer = module:ScheduleTimer("StopTimelineBar", barInfo.offset, barInfo, true)
+			runCallback(module, barInfo, barInfo.onOffset)
+		else
+			endBar(module, barInfo, barInfo.onFinished)
+		end
+	end
+
+	local function startFinishTimer(module, barInfo)
+		if barInfo.finishOnDuration then
+			local remaining = barInfo.endTime - (barInfo.offset or 0) - GetTime()
+			barInfo.finishTimer = module:ScheduleTimer(finishBar, remaining > 0 and remaining or 0, module, barInfo)
+		end
+	end
+
+	local function pauseBar(module, barInfo)
+		if barInfo.pausedAt then return end
+		barInfo.pausedAt = GetTime()
+		cancelBarTimers(module, barInfo)
+		if module:ShouldShowBars() then
+			module:PauseBar(barInfo.key, barInfo.msg)
+		end
+	end
+
+	local function resumeBar(module, barInfo)
+		if not barInfo.pausedAt then return end
+		local pauseLength = GetTime() - barInfo.pausedAt
+		barInfo.pausedAt = nil
+		barInfo.startTime = barInfo.startTime + pauseLength
+		barInfo.endTime = barInfo.endTime + pauseLength
+		startFinishTimer(module, barInfo)
+		if module:ShouldShowBars() then
+			module:ResumeBar(barInfo.key, barInfo.msg)
+		end
+	end
+
+	local function startBar(module, eventInfo, barInfo)
+		local eventId = eventInfo.id
+		local time, maxTime, queueTime = barInfo.duration or eventInfo.duration, nil, nil
+		if type(time) == "table" then
+			time, maxTime, queueTime = time[1], time[2], time[3]
+		end
+		if barInfo.offset then
+			time = time + barInfo.offset
+			maxTime = maxTime and maxTime + barInfo.offset
+		end
+
+		-- A module can hand back a bar info that was used before
+		barInfo.ended = nil
+		barInfo.pausedAt = nil
+		barInfo.eventID = eventId
+		barInfo.startTime = GetTime()
+		barInfo.endTime = barInfo.startTime + time
+		barInfo.maxTime = maxTime or time
+		timelineBars[module][barInfo] = true
+		timelineBarsByID[module][eventId] = barInfo
+
+		if not barInfo.noBar and time > 0 and module:ShouldShowBars() then
+			if barInfo.queue then
+				module:CDBar(barInfo.key, {time, maxTime, queueTime}, barInfo.msg, barInfo.icon, eventId)
+			else
+				if queueTime == nil then
+					queueTime = eventInfo.maxQueueDuration
+				end
+				module:Bar(barInfo.key, {time, maxTime, queueTime}, barInfo.msg, barInfo.icon, eventId)
+			end
+		end
+		startFinishTimer(module, barInfo)
+		if not barInfo.ignoreState and GetEventState(eventId) == statePaused then
+			pauseBar(module, barInfo)
+		end
+	end
+
+	local function startBackupBar(module, eventInfo)
+		local eventId = eventInfo.id
+		backupTimelineBars[module][eventId] = true
+		module:SendMessage("BigWigs_StartBar", nil, nil, format(backupBarText, eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventId, eventId)
+		if GetEventState(eventId) == statePaused then
+			module:SendMessage("BigWigs_PauseBar", nil, nil, eventId)
+		end
+	end
+
+	-- Called by the prototype for every event a module has a timeline handler for.
+	-- Modules only need to call this directly when they match events outside of their timeline handler.
+	-- @param eventInfo the event information table from ENCOUNTER_TIMELINE_EVENT_ADDED
+	-- @param[opt] barInfo the result of matching the event, see `:SetTimelineHandler`
+	-- @within Timeline events
+	function boss:HandleTimelineEvent(eventInfo, barInfo)
+		if not timelineBars[self] then return end
+
+		self:SendMessage("BigWigs_TimelineEventInfo", self, eventInfo, barInfo)
+
+		if barInfo then
+			startBar(self, eventInfo, barInfo)
+		elseif barInfo == nil and self:ShouldShowBars() then
+			self:ErrorForTimelineEvent(eventInfo)
+			startBackupBar(self, eventInfo)
+		end
+	end
+
+	local function updateState(module, eventId, state)
+		if module.OnTimelineStateChanged and module:OnTimelineStateChanged(eventId, state) then return end -- Handled by the module
+		if not timelineBars[module] then return end
+
+		local barInfo = timelineBarsByID[module][eventId]
+		if barInfo then
+			-- With the offset running the event has already finished
+			if barInfo.ignoreState or barInfo.offsetTimer then return end
+
+			if state == stateFinished then
+				finishBar(module, barInfo)
+			elseif state == stateCanceled then
+				endBar(module, barInfo, barInfo.onCanceled)
+			elseif state == statePaused then
+				pauseBar(module, barInfo)
+			elseif state == stateActive then
+				resumeBar(module, barInfo)
+			end
+		elseif backupTimelineBars[module][eventId] then
+			if state == statePaused then
+				module:SendMessage("BigWigs_PauseBar", nil, nil, eventId)
+			elseif state == stateFinished or state == stateCanceled then
+				module:SendMessage("BigWigs_StopBar", nil, nil, eventId)
+			elseif state == stateActive then
+				module:SendMessage("BigWigs_ResumeBar", nil, nil, eventId)
+			end
+		end
+	end
+
+	-- Every event is finished or canceled before it is removed, so this only has to clean up.
+	-- A bar that still has a timer running outlives its event and stays tracked until it ends.
+	local function removeEvent(module, eventId)
+		local barInfo = timelineBarsByID[module][eventId]
+		if barInfo then
+			timelineBarsByID[module][eventId] = nil
+			if not barInfo.finishTimer and not barInfo.offsetTimer then
+				timelineBars[module][barInfo] = nil
+			end
+		end
+		backupTimelineBars[module][eventId] = nil
+	end
+
+	local function matchEvent(module, eventInfo, events)
+		local func = timelineHandlers[module].func
+		if type(func) == "function" then
+			return func(module, eventInfo, events)
+		end
+		return module[func](module, eventInfo, events)
+	end
+
+	local function dispatchBatch(module, batch)
+		if timelineBatches[module] ~= batch then return end -- Disabled since
+		timelineBatches[module] = nil
+		if module:IsWiping() then return end
+
+		local events = batch.events
+		for i = 1, #events do
+			local eventInfo = events[i]
+			module:HandleTimelineEvent(eventInfo, matchEvent(module, eventInfo, events))
+			if not timelineHandlers[module] then return end -- Disabled by a handler or callback
+		end
+		-- Catch up on what happened to the events while they were waiting
+		for i = 1, #events do
+			local eventId = events[i].id
+			local pending = batch.pending[eventId]
+			if pending.state then
+				updateState(module, eventId, pending.state)
+				if not timelineBars[module] then return end
+			end
+			if pending.removed then
+				removeEvent(module, eventId)
+			end
+		end
+	end
+
+	function boss:OnTimelineEventAdded(_, eventInfo)
+		if eventInfo.source ~= sourceEncounter or self:IsWiping() then return end
+
+		local handler = timelineHandlers[self]
+		if not handler then return end
+
+		if handler.batched then
+			local batch = timelineBatches[self]
+			if not batch then
+				batch = {events = {}, pending = {}}
+				timelineBatches[self] = batch
+				self:ScheduleTimer(dispatchBatch, 0, self, batch)
+			end
+			batch.events[#batch.events+1] = eventInfo
+			batch.pending[eventInfo.id] = {}
+		else
+			self:HandleTimelineEvent(eventInfo, matchEvent(self, eventInfo))
+		end
+	end
+
+	function boss:OnTimelineEventStateChanged(_, eventId)
+		if not timelineBars[self] then return end
+
+		local state = GetEventState(eventId)
+		local batch = timelineBatches[self]
+		if batch and batch.pending[eventId] then
+			batch.pending[eventId].state = state
+		else
+			updateState(self, eventId, state)
+		end
+	end
+
+	function boss:OnTimelineEventRemoved(_, eventId)
+		if not timelineBars[self] then return end
+
+		local batch = timelineBatches[self]
+		if batch and batch.pending[eventId] then
+			batch.pending[eventId].removed = true
+		else
+			removeEvent(self, eventId)
+		end
 	end
 end
 
@@ -633,6 +1048,7 @@ function boss:Enable(isWipe)
 		updateData(self)
 		self.sayCountdowns = {}
 		scheduledEvents[self] = {}
+		resetTimelineData(self)
 
 		-- Update enabled modules list
 		for i = #enabledModules, 1, -1 do
@@ -690,6 +1106,7 @@ function boss:Disable(isWipe)
 		self:CancelAllTimers()
 		self:StopInfoUpdater()
 		scheduledEvents[self] = nil
+		cleanupTimelineData(self)
 		if NewTimedSignalMap then
 			-- Keep state.map across wipes/disables because Initialize() only runs once per module
 			local idState = scheduledCallbacksByID[self]
@@ -806,6 +1223,12 @@ function boss:Disable(isWipe)
 			core:Print(("Extra info: %s, %s (%s)"):format(self.moduleName, self:DifficultyName(), self:GetVersion()), self.isLittleWigs)
 			if not self.noAfterBossError and self:ShouldShowBars() then
 				core:Error(("%q timeline issue. Show the devs a screenshot of the messages in your chat, NOT this error message."):format(self.moduleName), true, self.isLittleWigs)
+			end
+		end
+		if self.unmappedTimelineEvents then
+			self.unmappedTimelineEvents = nil
+			if not self.noAfterBossError then
+				core:Print(BigWigsAPI:GetLocale("BigWigs").eventLogCheckUnmapped, self.isLittleWigs)
 			end
 		end
 	end

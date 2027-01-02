@@ -27,8 +27,6 @@ mod:UseCustomTimers(true)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 
 local nextEntropicUnraveling = 0
 
@@ -68,21 +66,8 @@ function mod:GetOptions()
 	}
 end
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersMythic")
-	else
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersOther")
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 
 function mod:OnEncounterStart()
-	activeBars = {}
-
 	nextEntropicUnraveling = 0
 
 	voidConvergenceCount = 1
@@ -91,12 +76,8 @@ function mod:OnEncounterStart()
 	fracturedProjectionCount = 1
 	despoticCommandCount = 1
 	twistingObscurityCount = 1
-end
 
-function mod:OnBossDisable()
-	for eventID in next, backupBars do
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
+	self:SetTimelineHandler(self:Mythic() and "TimersMythic" or "TimersOther")
 end
 
 --------------------------------------------------------------------------------
@@ -112,8 +93,7 @@ do
 	end
 
 	local prev = 0
-	function mod:TimersMythic(_, eventInfo)
-		if eventInfo.source ~= 0 then return end
+	function mod:TimersMythic(eventInfo)
 		local duration = eventInfo.duration
 		local durationRoundedOne = self:RoundNumber(duration, 1)
 		local durationRoundedZero = self:RoundNumber(duration, 0)
@@ -130,7 +110,7 @@ do
 		elseif durationRoundedOne == 27 then -- Fractured Projection
 			barInfo = self:FracturedProjection(eventInfo)
 		elseif durationRoundedOne == 44 or durationRoundedZero == 36 or durationRoundedZero == 35 or durationRoundedZero == 34 then -- Shattering Twilight
-			if durationRoundedZero == 36 or durationRoundedZero == 35 or durationRoundedZero == 34 then return end -- These ones always get instantly canceled, ignore them.
+			if durationRoundedZero == 36 or durationRoundedZero == 35 or durationRoundedZero == 34 then return false end -- These ones always get instantly canceled, ignore them.
 			barInfo = self:ShatteringTwilight(eventInfo)
 		elseif durationRoundedOne == 100 then -- Entropic Unraveling
 			local time = GetTime()
@@ -139,16 +119,16 @@ do
 				nextEntropicUnraveling = time + duration
 				prev = time
 			end
-			return -- skipping barInfo checks since this is a special case
+			return false -- skipping barInfo checks since this is a special case
 		-- During Encounter Timers
 		elseif durationRoundedOne == 46.5 then -- Void Convergence
-			if not isBeforeUnraveling(duration) then return end
+			if not isBeforeUnraveling(duration) then return false end
 			barInfo = self:VoidConvergence(eventInfo)
 		elseif durationRoundedOne == 46 then -- Despotic Command
-			if not isBeforeUnraveling(duration) then return end
+			if not isBeforeUnraveling(duration) then return false end
 			barInfo = self:DespoticCommand(eventInfo)
 		elseif durationRoundedOne == 45 then
-			if not isBeforeUnraveling(duration) then return end
+			if not isBeforeUnraveling(duration) then return false end
 			-- Twisting Obscurity -> Fractured Projection -> Shattering Twilight
 			if fracturedProjectionCount > shatteringTwilightCount then
 				barInfo = self:ShatteringTwilight(eventInfo)
@@ -161,25 +141,16 @@ do
 			if self:ShouldShowBars() then
 				self:Berserk(370, 0)
 			end
-			return -- no need to check for barInfo
+			return false -- no need to check for barInfo
 		end
 
 		if barInfo then
-			activeBars[eventInfo.id] = barInfo
-		elseif self:ShouldShowBars() and not self:IsWiping() then
-			self:ErrorForTimelineEvent(eventInfo)
-			backupBars[eventInfo.id] = true
-			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-			end
+			barInfo.noBar = true -- Every handler starts its own bar
 		end
+		return barInfo
 	end
 
-	function mod:TimersOther(_, eventInfo)
-		if eventInfo.source ~= 0 then return end
+	function mod:TimersOther(eventInfo)
 		local duration = eventInfo.duration
 		local durationRoundedOne = self:RoundNumber(duration, 1)
 		local durationRoundedZero = self:RoundNumber(duration, 0)
@@ -196,7 +167,7 @@ do
 		elseif durationRoundedOne == 18 then -- Fractured Projection
 			barInfo = self:FracturedProjection(eventInfo)
 		elseif durationRoundedOne == 42 or durationRoundedZero == 36 or durationRoundedZero == 35 or durationRoundedZero == 34 then -- Shattering Twilight
-			if durationRoundedZero == 36 or durationRoundedZero == 35 or durationRoundedZero == 34 then return end -- These ones always get instantly canceled, ignore them.
+			if durationRoundedZero == 36 or durationRoundedZero == 35 or durationRoundedZero == 34 then return false end -- These ones always get instantly canceled, ignore them.
 			barInfo = self:ShatteringTwilight(eventInfo)
 		elseif durationRoundedOne == 100 then -- Entropic Unraveling
 			local time = GetTime()
@@ -205,17 +176,17 @@ do
 				nextEntropicUnraveling = time + duration
 				prev = time
 			end
-			return -- skipping barInfo checks since this is a special case
+			return false -- skipping barInfo checks since this is a special case
 
 		-- repeating
 		elseif durationRoundedOne == 46.5 then -- Void Convergence
-			if not isBeforeUnraveling(duration) then return end
+			if not isBeforeUnraveling(duration) then return false end
 			barInfo = self:VoidConvergence(eventInfo)
 		elseif durationRoundedOne == 46 then -- Despotic Command
-			if not isBeforeUnraveling(duration) then return end
+			if not isBeforeUnraveling(duration) then return false end
 			barInfo = self:DespoticCommand(eventInfo)
 		elseif durationRoundedOne == 45 then -- Twisting Obscurity -> Fractured Projection -> Shattering Twilight
-			if not isBeforeUnraveling(duration) then return end
+			if not isBeforeUnraveling(duration) then return false end
 			-- Twisting Obscurity -> Fractured Projection -> Shattering Twilight
 			if fracturedProjectionCount > shatteringTwilightCount then
 				barInfo = self:ShatteringTwilight(eventInfo)
@@ -228,60 +199,13 @@ do
 			if self:ShouldShowBars() then
 				self:Berserk(490, 0)
 			end
-			return -- no need to check for barInfo
+			return false -- no need to check for barInfo
 		end
 
 		if barInfo then
-			activeBars[eventInfo.id] = barInfo
-		elseif self:ShouldShowBars() and not self:IsWiping() then
-			self:ErrorForTimelineEvent(eventInfo)
-			backupBars[eventInfo.id] = true
-			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-			end
+			barInfo.noBar = true -- Every handler starts its own bar
 		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		-- This encounter had paused/resumed bars during the boss's full energy spell. We don't show those as it's confusing.
-		if state == 2 or state == 3 then -- Finished or Canceled
-			self:StopBar(barInfo.msg)
-
-			if state == 2 and self:ShouldShowBars() and barInfo.onFinished then -- Finished
-				barInfo.onFinished()
-			end
-
-			activeBars[eventID] = nil
-		end
-	elseif backupBars[eventID] then
-		local newState = C_EncounterTimeline.GetEventState(eventID)
-		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif newState == 3 then -- Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		elseif newState == 2 then -- Enum.EncounterTimelineEventState.Finished
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		activeBars[eventID] = nil
-	elseif backupBars[eventID] then
-		backupBars[eventID] = nil
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		return barInfo
 	end
 end
 

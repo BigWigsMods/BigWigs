@@ -27,8 +27,6 @@ mod:UseCustomTimers(true)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 local durationCount = {}
 
 local almdustUpheavalCount = 1
@@ -92,22 +90,8 @@ function mod:GetOptions()
 	}
 end
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersMythic")
-	elseif self:Heroic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersHeroic")
-	else -- Normal / LFR
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersEasy")
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
 	self:SetStage(1)
-	activeBars = {}
 	durationCount = {}
 
 	almdustUpheavalCount = 1
@@ -118,26 +102,21 @@ function mod:OnEncounterStart()
 	rendingTearCount = 1
 	consumeCount = 1
 	corruptedDevastationCount = 1
-end
 
-function mod:OnBossDisable()
-	for eventID in next, backupBars do
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
+	self:SetTimelineHandler(self:Mythic() and "TimersMythic" or self:Heroic() and "TimersHeroic" or "TimersEasy") -- Easy = Normal / LFR
 end
 
 --------------------------------------------------------------------------------
 -- Timeline Event Handlers
 --
-function mod:TimersMythic(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersMythic(eventInfo)
 	local stage = self:GetStage()
 	local durationRounded = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo = nil
 	if stage == 1 then
 		if durationRounded == 510 and self:ShouldShowBars() then -- Rift Cataclysm
 			self:Berserk(eventInfo.duration, true)
-			return -- no further checks needed
+			return false -- no further checks needed
 		elseif durationRounded == 39 then -- Rift Madness
 			barInfo = self:RiftMadness(eventInfo)
 		elseif durationRounded == 65 or durationRounded == 72 then -- Consume
@@ -166,7 +145,7 @@ function mod:TimersMythic(_, eventInfo)
 			barInfo = self:ConsumingMiasma(eventInfo)
 			elseif durationRounded == 148 then -- Stage 2
 			self:Bar("stages", eventInfo.duration, self:GetRename("stages", 2), "spell_holy_borrowedtime", eventInfo.id)
-			return -- no need to stop this, it gets corrected later 10s before the end.
+			return false -- no need to stop this, it gets corrected later 10s before the end.
 		elseif durationRounded == 10 then -- Stage 2 (Updated)
 			self:Bar("stages", {eventInfo.duration, 151}, self:GetRename("stages", 2), "spell_holy_borrowedtime", eventInfo.id)
 			self:ScheduleTimer(function()
@@ -187,7 +166,7 @@ function mod:TimersMythic(_, eventInfo)
 				self:TargetMessageFromBlizzMessage(1262289, 1, "orange", barText)
 				self:PlaySound(1262289, "warning") -- soak if assigned
 			end, eventInfo.duration + 0.5)
-			return
+			return false
 		end
 	else -- Stage 2 timers
 		if durationRounded == 18 or durationRounded == 9 then -- Caustic Phlegm
@@ -208,29 +187,17 @@ function mod:TimersMythic(_, eventInfo)
 			end
 		end
 	end
-	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
+	return barInfo
 end
 
-function mod:TimersHeroic(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersHeroic(eventInfo)
 	local stage = self:GetStage()
 	local durationRounded = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo = nil
 	if stage == 1 then
 		if durationRounded == 720 and self:ShouldShowBars() then -- Rift Cataclysm
 			self:Berserk(eventInfo.duration, true)
-			return -- no further checks needed
+			return false -- no further checks needed
 		elseif durationRounded == 65 then -- Consume
 			barInfo = self:Consume(eventInfo)
 		elseif durationRounded == 36 then -- Rending Tear
@@ -262,7 +229,7 @@ function mod:TimersHeroic(_, eventInfo)
 			barInfo = self:ConsumingMiasma(eventInfo)
 		elseif durationRounded == 151 then -- Stage 2
 			self:Bar("stages", eventInfo.duration, self:GetRename("stages", 2), "spell_holy_borrowedtime", eventInfo.id)
-			return -- no need to stop this, it gets corrected later 10s before the end.
+			return false -- no need to stop this, it gets corrected later 10s before the end.
 		elseif durationRounded == 10 then -- Stage 2 (Updated)
 			self:Bar("stages", {eventInfo.duration, 151}, self:GetRename("stages", 2), "spell_holy_borrowedtime", eventInfo.id)
 			self:ScheduleTimer(function()
@@ -278,7 +245,7 @@ function mod:TimersHeroic(_, eventInfo)
 				self:Message("stages", "cyan", self:GetRename("stages", 2), false)
 				self:PlaySound("stages", "long")
 			end, eventInfo.duration)
-			return
+			return false
 		end
 	else -- Stage 2 timers
 		if durationRounded == 18 or durationRounded == 3 then -- Caustic Phlegm
@@ -299,29 +266,17 @@ function mod:TimersHeroic(_, eventInfo)
 			end
 		end
 	end
-	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
+	return barInfo
 end
 
-function mod:TimersEasy(_, eventInfo)
-	if eventInfo.source ~= 0 then return end
+function mod:TimersEasy(eventInfo)
 	local stage = self:GetStage()
 	local durationRounded = self:RoundNumber(eventInfo.duration, 0)
 	local barInfo = nil
 	if stage == 1 then
 		if durationRounded == 720 and self:ShouldShowBars() then -- Rift Cataclysm
 			self:Berserk(eventInfo.duration, true)
-			return -- no further checks needed
+			return false -- no further checks needed
 		elseif durationRounded == 72 then -- Consume
 			barInfo = self:Consume(eventInfo)
 		elseif durationRounded == 40 then -- Rending Tear
@@ -343,7 +298,7 @@ function mod:TimersEasy(_, eventInfo)
 			end
 		elseif durationRounded == 165 then -- Stage 2
 			self:Bar("stages", eventInfo.duration, self:GetRename("stages", 2), "spell_holy_borrowedtime", eventInfo.id)
-			return -- no need to stop this, it gets corrected later 10s before the end.
+			return false -- no need to stop this, it gets corrected later 10s before the end.
 		elseif durationRounded == 10 then -- Stage 2 (Updated)
 			self:Bar("stages", {eventInfo.duration, 165}, self:GetRename("stages", 2), "spell_holy_borrowedtime", eventInfo.id)
 			self:ScheduleTimer(function()
@@ -359,7 +314,7 @@ function mod:TimersEasy(_, eventInfo)
 				self:Message("stages", "cyan", self:GetRename("stages", 2), false)
 				self:PlaySound("stages", "long")
 			end, eventInfo.duration)
-			return
+			return false
 		end
 	else -- Stage 2 timers
 		if durationRounded == 18 or durationRounded == 3 then -- Caustic Phlegm
@@ -380,61 +335,7 @@ function mod:TimersEasy(_, eventInfo)
 			end
 		end
 	end
-	if barInfo then
-		activeBars[eventInfo.id] = barInfo
-	elseif self:ShouldShowBars() and not self:IsWiping() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-
-		if state == 2 then -- Finished
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onFinished and self:ShouldShowBars() then
-				barInfo.onFinished()
-			end
-		elseif state == 3 then -- Canceled
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onCanceled and self:ShouldShowBars() then
-				barInfo.onCanceled()
-			end
-		end
-	elseif backupBars[eventID] then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		if state == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif state == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif state == 2 then -- Enum.EncounterTimelineEventState.Finished
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		elseif state == 3 then -- Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		activeBars[eventID] = nil
-	elseif backupBars[eventID] then
-		backupBars[eventID] = nil
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
+	return barInfo
 end
 
 --------------------------------------------------------------------------------
@@ -445,12 +346,10 @@ end
 -- Alndust Upheaval
 function mod:AlndustUpheaval(eventInfo) -- Soak
 	local barText = CL.count:format(self:GetRename(1262289), almdustUpheavalCount)
-	if self:ShouldShowBars() then
-		self:Bar(1262289, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	almdustUpheavalCount = almdustUpheavalCount + 1
 	return {
 		msg = barText,
+		key = 1262289,
 		onFinished = function()
 			self:TargetMessageFromBlizzMessage(1262289, 1, "orange", barText)
 			self:PlaySound(1262289, "warning") -- soak if assigned
@@ -461,12 +360,10 @@ end
 -- Rift Emergence
 function mod:RiftEmergence(eventInfo) -- Adds
 	local barText = CL.count:format(self:GetRename(1258610), riftEmergenceCount)
-	if self:ShouldShowBars() then
-		self:Bar(1258610, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	riftEmergenceCount = riftEmergenceCount + 1
 	return {
 		msg = barText,
+		key = 1258610,
 		onFinished = function()
 			self:Message(1258610, "cyan", barText)
 			self:PlaySound(1258610, "info") -- adds spawning
@@ -477,12 +374,10 @@ end
 -- Rift Madness
 function mod:RiftMadness(eventInfo) -- Madness
 	local barText = CL.count:format(self:GetRename(1264756), riftMadnessCount)
-	if self:ShouldShowBars() then
-		self:Bar(1264756, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	riftMadnessCount = riftMadnessCount + 1
 	return {
 		msg = barText,
+		key = 1264756,
 		onFinished = function()
 			local timer = self:ScheduleTimer(function()
 				self:Message(1264756, "yellow", barText)
@@ -498,12 +393,10 @@ end
 -- Consuming Miasma
 function mod:ConsumingMiasma(eventInfo) -- Dispels
 	local barText = CL.count:format(self:GetRename(1257087), consumingMiasmaCount)
-	if self:ShouldShowBars() then
-		self:Bar(1257087, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	consumingMiasmaCount = consumingMiasmaCount + 1
 	return {
 		msg = barText,
+		key = 1257087,
 		onFinished = function()
 			local timer = self:ScheduleTimer(function()
 				self:Message(1257087, "yellow", barText)
@@ -519,12 +412,10 @@ end
 -- Caustic Phlegm
 function mod:CausticPhlegm(eventInfo) -- Raid Damage
 	local barText = CL.count:format(self:GetRename(1246653), causticPhlegmCount)
-	if self:ShouldShowBars() then
-		self:Bar(1246653, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	causticPhlegmCount = causticPhlegmCount + 1
 	return {
 		msg = barText,
+		key = 1246653,
 		onFinished = function()
 			self:Message(1246653, "orange", barText)
 			self:PlaySound(1246653, "alert")
@@ -535,12 +426,10 @@ end
 -- Rending Tear
 function mod:RendingTear(eventInfo) -- Frontal Cone
 	local barText = CL.count:format(self:GetRename(1272726), rendingTearCount)
-	if self:ShouldShowBars() then
-		self:Bar(1272726, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	rendingTearCount = rendingTearCount + 1
 	return {
 		msg = barText,
+		key = 1272726,
 		onFinished = function()
 			self:Message(1272726, "purple", barText)
 			self:PlaySound(1272726, "alarm") -- frontal
@@ -551,12 +440,10 @@ end
 -- Consume
 function mod:Consume(eventInfo) -- Consume
 	local barText = CL.count:format(self:GetRename(1245396), consumeCount)
-	if self:ShouldShowBars() then
-		self:Bar(1245396, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	consumeCount = consumeCount + 1
 	return {
 		msg = barText,
+		key = 1245396,
 		onFinished = function()
 			self:Message(1245396, "red", barText)
 			self:StopBlizzMessages(0.3)
@@ -572,18 +459,13 @@ do
 	local prevEventID = nil
 	function mod:CorruptedDevastation(eventInfo, durationRounded) -- Breath
 		if durationRounded == 2 and prevEventID then -- Easy and Heroic, when a breath gets restarted it's created with a new ID
-			local barInfo = activeBars[prevEventID]
-			if barInfo then
-				self:StopBar(barInfo.msg)
-				activeBars[prevEventID] = nil
-			end
+			self:StopTimelineBar(prevEventID)
 		end
 		prevEventID = eventInfo.id
 
 		local barText = CL.count:format(self:GetRename(1245486), durationRounded == 2 and corruptedDevastationCount-1 or corruptedDevastationCount)
 		local timer
 		if self:ShouldShowBars() then
-			self:CDBar(1245486, eventInfo.duration, barText, nil, eventInfo.id)
 			-- Blizz message can sometimes happen prior to the callback triggering
 			timer = self:ScheduleTimer(function() self:StopBlizzMessages(4) end, eventInfo.duration-1)
 		end
@@ -592,6 +474,7 @@ do
 		end
 		return {
 			msg = barText,
+			key = 1245486,
 			onCanceled = function()
 				self:CancelTimer(timer)
 			end,
@@ -637,11 +520,9 @@ do
 		end, eventInfo.duration)
 
 		local barText = self:GetRename(1245406)
-		if self:ShouldShowBars() then
-			self:Bar(1245406, eventInfo.duration, barText, nil, eventInfo.id)
-		end
 		return {
 			msg = barText,
+			key = 1245406,
 		}
 	end
 end
@@ -649,12 +530,10 @@ end
 -- Caustic Phlegm (Stage 2)
 function mod:CausticPhlegmStage2(eventInfo) -- Raid Damage
 	local barText = CL.count:format(self:GetRename(1246621), causticPhlegmCount)
-	if self:ShouldShowBars() then
-		self:Bar(1246621, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	causticPhlegmCount = causticPhlegmCount + 1
 	return {
 		msg = barText,
+		key = 1246621,
 		onFinished = function()
 			self:Message(1246621, "orange", barText)
 			self:PlaySound(1246621, "alert")
@@ -665,12 +544,10 @@ end
 -- Consuming Miasma (Stage 2)
 function mod:ConsumingMiasmaStage2(eventInfo) -- Dispels
 	local barText = CL.count:format(self:GetRename(1257085), consumingMiasmaCount)
-	if self:ShouldShowBars() then
-		self:Bar(1257085, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	consumingMiasmaCount = consumingMiasmaCount + 1
 	return {
 		msg = barText,
+		key = 1257085,
 		onFinished = function()
 			local timer = self:ScheduleTimer(function()
 				self:Message(1257085, "yellow", barText)

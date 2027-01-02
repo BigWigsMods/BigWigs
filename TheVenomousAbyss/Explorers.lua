@@ -15,8 +15,6 @@ mod:SetStage(1)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 
 -- Staging is kind of weird for this fight, stage 1 is unempowered time, with each other stage tied to a empowered turtle phase
 local UNIT_TO_STAGE = {
@@ -162,15 +160,7 @@ end
 -- Initialization
 --
 
-function mod:OnBossEnable()
-	backupBars = {}
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
-	activeBars = {}
 	self:SetStage(1)
 	self:ResetCounts()
 	ascensionCount = 1
@@ -182,20 +172,16 @@ function mod:OnEncounterStart()
 	self:RegisterUnitEvent("UNIT_FLAGS", "CheckStage", "boss1", "boss3", "boss4")
 	self:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", nil, "boss2")
 	self:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", nil, "boss2")
+
+	self:SetTimelineHandler("Timeline", true) -- The stage is worked out from all the events added in the same frame
 end
 
 function mod:ResetCounts()
 	-- Stop Throw Junk on phase
-	for eventID, barInfo in next, activeBars do
-		if barInfo.timer then
-			self:StopBar(barInfo.msg)
+	for barInfo in self:IterateTimelineBars() do
+		if barInfo.finishOnDuration then
+			self:StopTimelineBar(barInfo)
 			barInfo:onCanceled() -- cancel Fling Fish
-
-			self:CancelTimer(barInfo.timer)
-			barInfo.timer = nil
-
-			activeBars[eventID] = nil
-			break
 		end
 	end
 
@@ -214,28 +200,6 @@ end
 --------------------------------------------------------------------------------
 -- Timeline Event Handlers
 --
-
-do
-	local scheduled = nil
-	local events = {}
-	local function dispatch()
-		scheduled = nil
-		for i = 1, #events do
-			local eventInfo = events[i]
-			mod:Timeline(nil, eventInfo, events)
-		end
-		table.wipe(events)
-	end
-	function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
-		if eventInfo.source ~= 0 or self:IsWiping() then return end
-		if not scheduled then
-			scheduled = true
-			C_Timer.After(0, dispatch)
-		end
-		events[#events + 1] = eventInfo
-		return false
-	end
-end
 
 local function ContainsIf(tbl, pred)
 	local delta = 0.5
@@ -262,7 +226,7 @@ local function GetStageFromEvents(events)
 	end
 end
 
-function mod:Timeline(_, eventInfo, events)
+function mod:Timeline(eventInfo, events)
 	local barInfo
 
 	local stage = self:GetStage()
@@ -299,10 +263,7 @@ function mod:Timeline(_, eventInfo, events)
 			elseif (rounded == 4 and throwJunkCount == 4) or throwJunkCount > 4 then
 				-- Throw Junk cast with/after the fish cancel instead of finish
 				barInfo.ignoreState = true
-				barInfo.timer = self:ScheduleTimer(function()
-					self:StopTimelineBar(barInfo, true)
-					barInfo.timer = nil
-				end, duration)
+				barInfo.finishOnDuration = true
 			end
 		elseif rounded == 30 then
 			barInfo = self:ShreddingShards()
@@ -389,66 +350,7 @@ function mod:Timeline(_, eventInfo, events)
 		end
 	end
 
-	if barInfo then
-		barInfo.eventID = eventInfo.id
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration or eventInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
-		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local state = C_EncounterTimeline.GetEventState(eventID)
-
-	local barInfo = activeBars[eventID]
-	if barInfo and not barInfo.ignoreState then
-		if state == 2 then -- Finished
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onFinished and self:ShouldShowBars() then
-				barInfo:onFinished()
-			end
-		elseif state == 3 then -- Canceled
-			activeBars[eventID] = nil
-			self:StopBar(barInfo.msg)
-			if barInfo.onCanceled and self:ShouldShowBars() then
-				barInfo:onCanceled()
-			end
-		end
-	elseif backupBars[eventID] then
-		if state == 0 then -- Enum.EncounterTimelineEventState.Active
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif state == 1 then -- Enum.EncounterTimelineEventState.Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif state == 2 or state == 3 then -- Enum.EncounterTimelineEventState.Finished / Enum.EncounterTimelineEventState.Canceled
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	activeBars[eventID] = nil
-	backupBars[eventID] = nil
-end
-
-function mod:StopTimelineBar(barInfo, finished)
-	if barInfo then
-		self:StopBar(barInfo.msg)
-		if finished and barInfo.onFinished and self:ShouldShowBars() and not self:IsWiping() then
-			barInfo:onFinished()
-		end
-		activeBars[barInfo.eventID] = nil
-	end
+	return barInfo
 end
 
 --------------------------------------------------------------------------------

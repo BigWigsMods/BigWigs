@@ -29,8 +29,6 @@ mod:UseCustomTimers(true)
 -- Locals
 --
 
-local activeBars = {}
-local backupBars = {}
 local durationEventCount = {}
 local tankList = {}
 
@@ -173,17 +171,6 @@ function mod:GetOptions()
 	}
 end
 
-function mod:OnBossEnable()
-	backupBars = {}
-	if self:Mythic() then
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersMythic")
-	else
-		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED", "TimersOther") -- Normal/Heroic
-	end
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
-	self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
-end
-
 function mod:OnEncounterStart()
 	self:SetStage(1)
 	self:ResetCounts()
@@ -231,13 +218,12 @@ function mod:OnEncounterStart()
 		self:SendMessage("BigWigs_BlockBlizzMessages")
 		self:RegisterEvent("ENCOUNTER_WARNING")
 	end
+
+	self:SetTimelineHandler(self:Mythic() and "TimersMythic" or "TimersOther")
 end
 
 function mod:OnBossDisable()
 	self:SendMessage("BigWigs_AllowBlizzMessages")
-	for eventID in next, backupBars do
-		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-	end
 end
 
 function mod:ResetCounts()
@@ -261,8 +247,7 @@ end
 -- Timeline Event Handlers
 --
 
-function mod:TimersMythic(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:TimersMythic(eventInfo)
 	local barInfo
 
 	local stage = self:GetStage()
@@ -367,27 +352,10 @@ function mod:TimersMythic(_, eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.eventID = eventInfo.id
-		barInfo.duration = barInfo.duration or eventInfo.duration
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
-		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
+	return barInfo
 end
 
-function mod:TimersOther(_, eventInfo)
-	if eventInfo.source ~= 0 or self:IsWiping() then return end
+function mod:TimersOther(eventInfo)
 	local barInfo
 
 	local stage = self:GetStage()
@@ -491,58 +459,7 @@ function mod:TimersOther(_, eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.eventID = eventInfo.id
-		barInfo.duration = barInfo.duration or eventInfo.duration
-		activeBars[eventInfo.id] = barInfo
-		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, barInfo.duration, barInfo.msg, barInfo.icon, eventInfo.id)
-		end
-	elseif barInfo == nil and self:ShouldShowBars() then
-		self:ErrorForTimelineEvent(eventInfo)
-		backupBars[eventInfo.id] = true
-		self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
-
-		local state = C_EncounterTimeline.GetEventState(eventInfo.id)
-		if state == 1 then -- Paused
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
-	local barInfo = activeBars[eventID]
-	if barInfo then
-		local state = C_EncounterTimeline.GetEventState(eventID)
-		if state == 2 or state == 3 then -- Finished or Canceled
-			if not barInfo.noStopBar then
-				self:StopBar(barInfo.msg)
-			end
-			if self:ShouldShowBars() then
-				if state == 2 and barInfo.onFinished then
-					barInfo:onFinished()
-				elseif state == 3 and barInfo.onCanceled then
-					barInfo:onCanceled()
-				end
-			end
-
-			activeBars[eventID] = nil
-		end
-	elseif backupBars[eventID] then
-		local newState = C_EncounterTimeline.GetEventState(eventID)
-		if newState == 0 then
-			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
-		elseif newState == 1 then
-			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
-		elseif newState == 2 or newState == 3 then
-			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
-		end
-	end
-end
-
-function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
-	activeBars[eventID] = nil
-	backupBars[eventID] = nil
+	return barInfo
 end
 
 --------------------------------------------------------------------------------
@@ -622,7 +539,6 @@ function mod:SafeguardPrism() -- Kicks
 	return {
 		msg = barText,
 		key = 1251386,
-		offset = 4,
 		onFinished = function()
 			self:Message(1251386, "yellow", barText)
 			self:PlaySound(1251386, "alert")
@@ -697,7 +613,6 @@ function mod:TerminationPrism() -- Kicks
 	return {
 		msg = barText,
 		key = 1284931,
-		offset = 3,
 		onFinished = function()
 			self:Message(1284931, "yellow", barText)
 			self:PlaySound(1284931, "alert")
@@ -784,7 +699,6 @@ function mod:CoreHarvest() -- Dodge
 	return {
 		msg = barText,
 		key = 1282412,
-		offset = 2.5,
 		onFinished = function()
 			self:Message(1282412, "yellow", barText)
 			self:PlaySound(1282412, "alarm") --dodge
