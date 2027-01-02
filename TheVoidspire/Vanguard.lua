@@ -267,9 +267,6 @@ function mod:TimersMythic(eventInfo)
 			end
 		end
 	end
-	if barInfo then
-		barInfo.noBar = true -- The helpers start their own bars
-	end
 	return barInfo
 end
 
@@ -314,9 +311,6 @@ function mod:TimersHeroic(eventInfo)
 			return false
 		end
 	end
-	if barInfo then
-		barInfo.noBar = true -- The helpers start their own bars
-	end
 	return barInfo
 end
 
@@ -352,9 +346,6 @@ function mod:TimerOther(eventInfo)
 		storeEvent(self, eventInfo)
 		return false
 	end
-	if barInfo then
-		barInfo.noBar = true -- The helpers start their own bars
-	end
 	return barInfo
 end
 
@@ -362,12 +353,12 @@ function mod:OnTimelineStateChanged(eventId, state)
 	if state ~= 2 then return end -- Enum.EncounterTimelineEventState.Finished
 	local barInfo = self:GetTimelineBarInfo(eventId)
 	if barInfo and not barInfo.skipTracking then -- These are started with the intent to not re-start from their Finished states.
+		self:StopTimelineBar(barInfo, true) -- The next bar can have the same name, so end this one first
 		local storedEventInfo = table.remove(storedTimelineEvents, 1)
 		if storedEventInfo then
-			local nextBarInfo = barInfo.this(self, storedEventInfo, barInfo.empowered)
-			nextBarInfo.noBar = true
-			self:HandleTimelineEvent(storedEventInfo, nextBarInfo)
+			self:HandleTimelineEvent(storedEventInfo, barInfo.this(self, storedEventInfo, barInfo.empowered))
 		end
+		return true
 	end
 end
 
@@ -377,12 +368,10 @@ end
 
 function mod:JudgementBlue(eventInfo)
 	local barText = CL.count:format(self:GetRename(1251857), judgementBlueCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1251857, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	judgementBlueCount = judgementBlueCount + 1
 	return {
 		msg = barText,
+		key = 1251857,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1251857, "purple", barText)
@@ -395,12 +384,10 @@ end
 
 function mod:JudgementRed(eventInfo)
 	local barText = CL.count:format(self:GetRename(1246736), judgementRedCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1246736, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	judgementRedCount = judgementRedCount + 1
 	return {
 		msg = barText,
+		key = 1246736,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1246736, "purple", barText)
@@ -413,12 +400,10 @@ end
 
 function mod:SacredToll(eventInfo)
 	local barText = CL.count:format(self:GetRename(1246749), sacredTollCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1246749, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	sacredTollCount = sacredTollCount + 1
 	return {
 		msg = barText,
+		key = 1246749,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1246749, "yellow", barText)
@@ -434,15 +419,10 @@ function mod:AvengersShield(eventInfo, empowered)
 	if empowered then
 		barText = self:GetRename("empowered_avengers_shield")
 	end
-	if self:ShouldShowBars() then
-		if empowered then
-			self:CDBar("empowered_avengers_shield", eventInfo.duration, barText, 1246485, eventInfo.id)
-		else
-			self:CDBar(1246485, eventInfo.duration, barText, 1246485, eventInfo.id)
-		end
-	end
 	return {
 		msg = barText,
+		key = empowered and "empowered_avengers_shield" or 1246485,
+		icon = 1246485,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				if empowered then
@@ -463,15 +443,10 @@ function mod:DivineStorm(eventInfo, empowered)
 	if empowered then
 		barText = self:GetRename("empowered_divine_storm")
 	end
-	if self:ShouldShowBars() then
-		if empowered then
-			self:CDBar("empowered_divine_storm", eventInfo.duration, barText, 1246765, eventInfo.id)
-		else
-			self:CDBar(1246765, eventInfo.duration, barText, 1246765, eventInfo.id)
-		end
-	end
 	return {
 		msg = barText,
+		key = empowered and "empowered_divine_storm" or 1246765,
+		icon = 1246765,
 		onFinished = function()
 			if self:ShouldShowBars() and empowered then
 				self:Message("empowered_divine_storm", "red", barText, 1246765)
@@ -488,15 +463,10 @@ function mod:SearingRadiance(eventInfo, empowered)
 	if empowered then
 		barText = self:GetRename("empowered_searing_radiance")
 	end
-	if self:ShouldShowBars() then
-		if empowered then
-			self:CDBar("empowered_searing_radiance", eventInfo.duration, barText, 1255738, eventInfo.id)
-		else
-			self:CDBar(1255738, eventInfo.duration, barText, 1255738, eventInfo.id)
-		end
-	end
 	return {
 		msg = barText,
+		key = empowered and "empowered_searing_radiance" or 1255738,
+		icon = 1255738,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				if empowered then
@@ -515,12 +485,10 @@ end
 
 function mod:SacredShield(eventInfo)
 	local barText = CL.count:format(self:GetRename(1248674), sacredShieldCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1248674, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	sacredShieldCount = sacredShieldCount + 1
 	return {
 		msg = barText,
+		key = 1248674,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1248674, "yellow", CL.casting:format(barText))
@@ -537,12 +505,10 @@ function mod:ZealousSpirit(eventInfo)
 		barCount = eventInfo.durationRounded == 4 and 1 or eventInfo.durationRounded == 57 and 2 or 3
 	end
 	local barText = CL.count:format(self:GetRename(1276243), barCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1276243, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	zealousSpiritCount = zealousSpiritCount + 1
 	return {
 		msg = barText,
+		key = 1276243,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1276243, "cyan", barText)
@@ -555,12 +521,10 @@ end
 
 function mod:AuraOfWrath(eventInfo)
 	local barText = CL.count:format(self:GetRename(1248449), auraWrathCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1248449, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	auraWrathCount = auraWrathCount + 1
 	return {
 		msg = barText,
+		key = 1248449,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1248449, "cyan", barText)
@@ -575,12 +539,10 @@ end
 function mod:ExecutionSentence(eventInfo)
 	local spellName = self:Mythic() and self:GetRename(1248983, 1) or self:GetRename(1248983, 2)
 	local barText = CL.count:format(spellName, executionCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1248983, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	executionCount = executionCount + 1
 	return {
 		msg = barText,
+		key = 1248983,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1248983, "red", barText)
@@ -593,12 +555,10 @@ end
 
 function mod:AuraOfDevotion(eventInfo)
 	local barText = CL.count:format(self:GetRename(1246162), auraDevotionCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1246162, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	auraDevotionCount = auraDevotionCount + 1
 	return {
 		msg = barText,
+		key = 1246162,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1246162, "cyan", barText)
@@ -613,12 +573,10 @@ end
 function mod:DivineToll(eventInfo)
 	local spellName = self:Mythic() and self:GetRename(1248644, 1) or self:GetRename(1248644, 2)
 	local barText = CL.count:format(spellName, divineTollCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1248644, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	divineTollCount = divineTollCount + 1
 	return {
 		msg = barText,
+		key = 1248644,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1248644, "orange", barText)
@@ -631,20 +589,19 @@ end
 
 function mod:AuraOfPeace(eventInfo)
 	local barText = CL.count:format(self:GetRename(1248451), auraPeaceCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1248451, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	auraPeaceCount = auraPeaceCount + 1
 	local tyrsCD = eventInfo.duration + 5  -- always 5 seconds after Aura of Peace
 	local tyrsInfo
 	if not self:Mythic() then
 		-- Tyr's Wrath is bugged and missing an event/timers, start it here for now.
-		tyrsInfo = self:TyrsWrath({
-			duration = tyrsCD,
-		})
+		tyrsInfo = self:TyrsWrath()
+		if self:ShouldShowBars() then
+			self:CDBar(1248710, tyrsCD, tyrsInfo.msg)
+		end
 	end
 	return {
 		msg = barText,
+		key = 1248451,
 		onFinished = function()
 			if not self:Mythic() then
 				if self:ShouldShowBars() then
@@ -672,12 +629,10 @@ end
 function mod:TyrsWrath(eventInfo)
 	local spellName = self:Mythic() and self:GetRename(1248710, 1) or self:GetRename(1248710, 2)
 	local barText = CL.count:format(spellName, tyrsWrathCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1248710, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	tyrsWrathCount = tyrsWrathCount + 1
 	return {
 		msg = barText,
+		key = 1248710,
 		onFinished = function()
 			if self:ShouldShowBars() then
 				self:Message(1248710, "orange", barText)

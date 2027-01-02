@@ -863,7 +863,15 @@ function mod:HandleBar(barInfo, eventInfo)
 		local spellIndicators = eventID > 0 and eventID -- don't try to show indicators for fake events
 
 		if self:ShouldShowBars() then
-			self:CDBar(barInfo.key, duration, barInfo.msg, barInfo.icon, spellIndicators)
+			if spellIndicators then
+				local time, maxTime = duration, nil
+				if type(duration) == "table" then
+					time, maxTime = duration[1], duration[2]
+				end
+				self:Bar(barInfo.key, {time, maxTime, eventInfo.maxQueueDuration}, barInfo.msg, barInfo.icon, spellIndicators)
+			else -- our own timers have no queue time
+				self:CDBar(barInfo.key, duration, barInfo.msg, barInfo.icon)
+			end
 		end
 
 		barInfo.eventID = eventID

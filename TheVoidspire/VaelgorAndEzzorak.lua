@@ -163,10 +163,9 @@ function mod:IsIntermission()
 	return stage ~= self:RoundNumber(stage, 0)
 end
 
--- Match an event outside of the timeline handler, the helpers start their own bars
+-- Match an event outside of the timeline handler
 local function matchEvent(self, eventInfo, barInfo)
 	if barInfo then
-		barInfo.noBar = true
 		self:HandleTimelineEvent(eventInfo, barInfo)
 	end
 end
@@ -375,9 +374,7 @@ function mod:TimersMythic(eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.noBar = true -- The helpers start their own bars
-	elseif not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
+	if not barInfo and not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
 		return false -- Won't happen before Radiant Barrier, so no backup bar either
 	end
 	return barInfo
@@ -513,9 +510,7 @@ function mod:TimersHeroic(eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.noBar = true -- The helpers start their own bars
-	elseif not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
+	if not barInfo and not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
 		return false -- Won't happen before Radiant Barrier, so no backup bar either
 	end
 	return barInfo
@@ -642,9 +637,7 @@ function mod:TimerOther(eventInfo)
 		end
 	end
 
-	if barInfo then
-		barInfo.noBar = true -- The helpers start their own bars
-	elseif not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
+	if not barInfo and not self:IsBeforeRadiantBarrier(eventInfo.duration, eventInfo.customBuffer) then
 		return false -- Won't happen before Radiant Barrier, so no backup bar either
 	end
 	return barInfo
@@ -670,12 +663,14 @@ function mod:OnTimelineStateChanged(eventId, state)
 	if state ~= 2 then return end
 	local barInfo = self:GetTimelineBarInfo(eventId)
 	if barInfo then
+		self:StopTimelineBar(barInfo, true) -- End this one before starting the next
 		local storedEventInfo = table.remove(storedTimelineEvents, 1)
 		if storedEventInfo and storedEventInfo.duration then
 			if self:IsBeforeRadiantBarrier(storedEventInfo.duration, storedEventInfo.customBuffer) then
 				matchEvent(self, storedEventInfo, barInfo.this(self, storedEventInfo))
 			end
 		end
+		return true
 	end
 end
 
@@ -722,12 +717,10 @@ end
 
 function mod:MidnightFlames(eventInfo)
 	local barText = CL.count:format(self:GetRename(1249748), midnightFlamesCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1249748, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	midnightFlamesCount = midnightFlamesCount + 1
 	return {
 		msg = barText,
+		key = 1249748,
 		onFinished = function()
 			self:Message(1249748, "yellow", barText)
 			if not self:Mythic() then
@@ -741,12 +734,10 @@ end
 
 function mod:GrapplingMaw(eventInfo)
 	local barText = CL.count:format(self:GetRename(1280458), grapplingMawCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1280458, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	grapplingMawCount = grapplingMawCount + 1
 	return {
 		msg = barText,
+		key = 1280458,
 		onFinished = function()
 			self:Message(1280458, "purple", barText)
 			-- Sound needed?
@@ -760,17 +751,15 @@ do
 	local nullzoneAfter = 9.5
 	function mod:Nullbeam(eventInfo)
 		local barText = CL.count:format(self:GetRename(1262623), self:IsIntermission() and 1 or nullbeamCount)
-		if self:ShouldShowBars() then
-			self:CDBar(1262623, eventInfo.duration, barText, nil, eventInfo.id)
-			if not self:IsIntermission() then -- Timer in the intermission is unreliable
-				self:Bar(1244672, eventInfo.duration + nullzoneAfter, CL.count:format(self:GetRename(1244672), nullbeamCount), nil, eventInfo.id) -- Nullzone
-			end
+		if self:ShouldShowBars() and not self:IsIntermission() then -- Timer in the intermission is unreliable
+			self:Bar(1244672, eventInfo.duration + nullzoneAfter, CL.count:format(self:GetRename(1244672), nullbeamCount), nil, eventInfo.id) -- Nullzone
 		end
 		if not self:IsIntermission() then -- only increment outside of intermissions
 			nullbeamCount = nullbeamCount + 1
 		end
 		return {
 			msg = barText,
+			key = 1262623,
 			onFinished = function()
 				self:Message(1262623, "yellow", barText)
 				if not self:Mythic() then
@@ -807,16 +796,14 @@ do
 			self:StopBar(CL.count:format(self:GetRename(1244221), count-1))
 		end
 		local barText = CL.count:format(self:GetRename(1244221), count)
-		if self:ShouldShowBars() then
-			self:CDBar(1244221, eventInfo.duration, barText, nil, eventInfo.id)
-			if self:Mythic() and not self:IsIntermission() then
-				self:ScheduleTimer(EnableBreathCheck, eventInfo.duration-3)
-			end
+		if self:ShouldShowBars() and self:Mythic() and not self:IsIntermission() then
+			self:ScheduleTimer(EnableBreathCheck, eventInfo.duration-3)
 		end
 		dreadBreathCount = dreadBreathCount + 1
 		return {
 			customBuffer = 5,
 			msg = barText,
+			key = 1244221,
 			onFinished = function()
 				if not self:Mythic() then
 					self:TargetMessageFromBlizzMessage(1244221, 1, "orange", barText)
@@ -830,12 +817,10 @@ end
 
 function mod:Vaelwing(eventInfo)
 	local barText = CL.count:format(self:GetRename(1265131), vaelwingCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1265131, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	vaelwingCount = vaelwingCount + 1
 	return {
 		msg = barText,
+		key = 1265131,
 		onFinished = function()
 			self:Message(1265131, "purple", barText)
 			if self:ThreatTarget("player", "boss1") then -- this assumed Vaelgor boss1
@@ -849,13 +834,11 @@ end
 -- Ezzorak
 function mod:Gloom(eventInfo)
 	local barText = CL.count:format(self:GetRename(1245391), gloomCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1245391, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	gloomCount = gloomCount + 1
 	if gloomCount == 3 and self:GetOption("custom_select_gloom_reset") == 1 then gloomCount = 1 end -- 1, 2, 1, 2...
 	return {
 		msg = barText,
+		key = 1245391,
 		onFinished = function()
 			self:Message(1245391, "orange", barText)
 			if not self:Mythic() then
@@ -882,17 +865,15 @@ function mod:VoidHowl(eventInfo)
 	local barText = CL.count:format(self:GetRename(1244917), count)
 	local tbl = {
 		msg = barText,
+		key = 1244917,
 		onFinished = function()
 			self:Message(1244917, "orange", barText)
 			self:PlaySound(1244917, "alarm") -- spread
 		end,
 		this = self.VoidHowl
 	}
-	if self:ShouldShowBars() then
-		self:CDBar(1244917, eventInfo.duration, barText, nil, eventInfo.id)
-		if self:Mythic() and self:IsIntermission() then -- 2nd Intermission, OnFinished never triggers
-			self:ScheduleTimer(tbl.onFinished, eventInfo.duration)
-		end
+	if self:ShouldShowBars() and self:Mythic() and self:IsIntermission() then -- 2nd Intermission, OnFinished never triggers
+		self:ScheduleTimer(tbl.onFinished, eventInfo.duration)
 	end
 	voidHowlCount = voidHowlCount + 1
 	return tbl
@@ -900,12 +881,10 @@ end
 
 function mod:Rakfang(eventInfo)
 	local barText = CL.count:format(self:GetRename(1245645), rakfangCount)
-	if self:ShouldShowBars() then
-		self:CDBar(1245645, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	rakfangCount = rakfangCount + 1
 	return {
 		msg = barText,
+		key = 1245645,
 		onFinished = function()
 			self:Message(1245645, "purple", barText)
 			-- if self:ThreatTarget("player", "boss2") then -- this assumed Ezzorak boss2
@@ -919,13 +898,12 @@ end
 -- Lightbound Vanguard
 function mod:RadiantBarrier(eventInfo)
 	local barText = CL.count:format(self:GetRename("stages", 1), radiantBarrierCount)
-	if self:ShouldShowBars() then
-		self:CDBar("stages", eventInfo.duration, barText, 1248847, eventInfo.id) -- Radiant Barrier icon
-	end
 	nextRadiantBarrier = GetTime() + eventInfo.duration
 	radiantBarrierCount = radiantBarrierCount + 1
 	return {
 		msg = barText,
+		key = "stages",
+		icon = 1248847,
 		this = self.RadiantBarrier
 	}
 end

@@ -187,9 +187,6 @@ function mod:TimersMythic(eventInfo)
 			end
 		end
 	end
-	if barInfo then
-		barInfo.noBar = true -- Every handler starts its own bar
-	end
 	return barInfo
 end
 
@@ -269,9 +266,6 @@ function mod:TimersHeroic(eventInfo)
 			end
 		end
 	end
-	if barInfo then
-		barInfo.noBar = true -- Every handler starts its own bar
-	end
 	return barInfo
 end
 
@@ -341,9 +335,6 @@ function mod:TimersEasy(eventInfo)
 			end
 		end
 	end
-	if barInfo then
-		barInfo.noBar = true -- Every handler starts its own bar
-	end
 	return barInfo
 end
 
@@ -355,12 +346,10 @@ end
 -- Alndust Upheaval
 function mod:AlndustUpheaval(eventInfo) -- Soak
 	local barText = CL.count:format(self:GetRename(1262289), almdustUpheavalCount)
-	if self:ShouldShowBars() then
-		self:Bar(1262289, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	almdustUpheavalCount = almdustUpheavalCount + 1
 	return {
 		msg = barText,
+		key = 1262289,
 		onFinished = function()
 			self:TargetMessageFromBlizzMessage(1262289, 1, "orange", barText)
 			self:PlaySound(1262289, "warning") -- soak if assigned
@@ -371,12 +360,10 @@ end
 -- Rift Emergence
 function mod:RiftEmergence(eventInfo) -- Adds
 	local barText = CL.count:format(self:GetRename(1258610), riftEmergenceCount)
-	if self:ShouldShowBars() then
-		self:Bar(1258610, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	riftEmergenceCount = riftEmergenceCount + 1
 	return {
 		msg = barText,
+		key = 1258610,
 		onFinished = function()
 			self:Message(1258610, "cyan", barText)
 			self:PlaySound(1258610, "info") -- adds spawning
@@ -387,12 +374,10 @@ end
 -- Rift Madness
 function mod:RiftMadness(eventInfo) -- Madness
 	local barText = CL.count:format(self:GetRename(1264756), riftMadnessCount)
-	if self:ShouldShowBars() then
-		self:Bar(1264756, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	riftMadnessCount = riftMadnessCount + 1
 	return {
 		msg = barText,
+		key = 1264756,
 		onFinished = function()
 			local timer = self:ScheduleTimer(function()
 				self:Message(1264756, "yellow", barText)
@@ -408,12 +393,10 @@ end
 -- Consuming Miasma
 function mod:ConsumingMiasma(eventInfo) -- Dispels
 	local barText = CL.count:format(self:GetRename(1257087), consumingMiasmaCount)
-	if self:ShouldShowBars() then
-		self:Bar(1257087, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	consumingMiasmaCount = consumingMiasmaCount + 1
 	return {
 		msg = barText,
+		key = 1257087,
 		onFinished = function()
 			local timer = self:ScheduleTimer(function()
 				self:Message(1257087, "yellow", barText)
@@ -429,12 +412,10 @@ end
 -- Caustic Phlegm
 function mod:CausticPhlegm(eventInfo) -- Raid Damage
 	local barText = CL.count:format(self:GetRename(1246653), causticPhlegmCount)
-	if self:ShouldShowBars() then
-		self:Bar(1246653, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	causticPhlegmCount = causticPhlegmCount + 1
 	return {
 		msg = barText,
+		key = 1246653,
 		onFinished = function()
 			self:Message(1246653, "orange", barText)
 			self:PlaySound(1246653, "alert")
@@ -445,12 +426,10 @@ end
 -- Rending Tear
 function mod:RendingTear(eventInfo) -- Frontal Cone
 	local barText = CL.count:format(self:GetRename(1272726), rendingTearCount)
-	if self:ShouldShowBars() then
-		self:Bar(1272726, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	rendingTearCount = rendingTearCount + 1
 	return {
 		msg = barText,
+		key = 1272726,
 		onFinished = function()
 			self:Message(1272726, "purple", barText)
 			self:PlaySound(1272726, "alarm") -- frontal
@@ -461,12 +440,10 @@ end
 -- Consume
 function mod:Consume(eventInfo) -- Consume
 	local barText = CL.count:format(self:GetRename(1245396), consumeCount)
-	if self:ShouldShowBars() then
-		self:Bar(1245396, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	consumeCount = consumeCount + 1
 	return {
 		msg = barText,
+		key = 1245396,
 		onFinished = function()
 			self:Message(1245396, "red", barText)
 			self:StopBlizzMessages(0.3)
@@ -489,7 +466,6 @@ do
 		local barText = CL.count:format(self:GetRename(1245486), durationRounded == 2 and corruptedDevastationCount-1 or corruptedDevastationCount)
 		local timer
 		if self:ShouldShowBars() then
-			self:CDBar(1245486, eventInfo.duration, barText, nil, eventInfo.id)
 			-- Blizz message can sometimes happen prior to the callback triggering
 			timer = self:ScheduleTimer(function() self:StopBlizzMessages(4) end, eventInfo.duration-1)
 		end
@@ -498,6 +474,7 @@ do
 		end
 		return {
 			msg = barText,
+			key = 1245486,
 			onCanceled = function()
 				self:CancelTimer(timer)
 			end,
@@ -543,11 +520,9 @@ do
 		end, eventInfo.duration)
 
 		local barText = self:GetRename(1245406)
-		if self:ShouldShowBars() then
-			self:Bar(1245406, eventInfo.duration, barText, nil, eventInfo.id)
-		end
 		return {
 			msg = barText,
+			key = 1245406,
 		}
 	end
 end
@@ -555,12 +530,10 @@ end
 -- Caustic Phlegm (Stage 2)
 function mod:CausticPhlegmStage2(eventInfo) -- Raid Damage
 	local barText = CL.count:format(self:GetRename(1246621), causticPhlegmCount)
-	if self:ShouldShowBars() then
-		self:Bar(1246621, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	causticPhlegmCount = causticPhlegmCount + 1
 	return {
 		msg = barText,
+		key = 1246621,
 		onFinished = function()
 			self:Message(1246621, "orange", barText)
 			self:PlaySound(1246621, "alert")
@@ -571,12 +544,10 @@ end
 -- Consuming Miasma (Stage 2)
 function mod:ConsumingMiasmaStage2(eventInfo) -- Dispels
 	local barText = CL.count:format(self:GetRename(1257085), consumingMiasmaCount)
-	if self:ShouldShowBars() then
-		self:Bar(1257085, eventInfo.duration, barText, nil, eventInfo.id)
-	end
 	consumingMiasmaCount = consumingMiasmaCount + 1
 	return {
 		msg = barText,
+		key = 1257085,
 		onFinished = function()
 			local timer = self:ScheduleTimer(function()
 				self:Message(1257085, "yellow", barText)
